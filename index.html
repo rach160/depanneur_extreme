@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dépanneur de l'Extrême — Saison 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--titan:#E8A000;--atlas:#1A7FC4;--danger:#D63B2F;--success:#2A9D5C;--bg:#0D0E11;--surface:#161820;--surface2:#1E2028;--border:rgba(255,255,255,0.08);--text:#F0EEE8;--muted:#8A8880;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--titan);border-radius:2px;}
+
+/* TRANSITION OVERLAY */
+#phase-transition{position:fixed;inset:0;z-index:800;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(13,14,17,0);transition:background .3s;}
+#phase-transition.active{pointer-events:all;background:rgba(13,14,17,0.95);}
+#pt-box{opacity:0;transform:scale(.8);transition:all .35s ease;text-align:center;}
+#phase-transition.active #pt-box{opacity:1;transform:scale(1);}
+#pt-label{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:4px;color:var(--titan);text-transform:uppercase;margin-bottom:.5rem;}
+#pt-title{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;color:var(--text);margin-bottom:.35rem;}
+#pt-bar{width:180px;height:3px;background:rgba(255,255,255,0.1);border-radius:2px;margin:0 auto;overflow:hidden;}
+#pt-fill{height:100%;background:var(--titan);border-radius:2px;width:0%;transition:width .8s ease;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(13,14,17,0.97);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:60px;}
+.nav-brand{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;letter-spacing:2px;color:var(--titan);text-transform:uppercase;cursor:pointer;}
+.nav-brand span{color:var(--text);}
+.nav-links{display:flex;align-items:center;gap:1.5rem;}
+.nav-links a{font-size:13px;font-weight:600;letter-spacing:1px;color:var(--muted);text-decoration:none;text-transform:uppercase;transition:color .2s;cursor:pointer;}
+.nav-links a:hover{color:var(--text);}
+.nav-sound{background:none;border:1px solid var(--border);border-radius:6px;padding:5px 9px;color:var(--muted);cursor:pointer;font-size:15px;transition:all .2s;}
+.nav-sound:hover{border-color:var(--titan);color:var(--titan);}
+.nav-dropdown{position:relative;}
+.nav-dropdown>button{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;color:var(--muted);background:none;border:none;cursor:pointer;text-transform:uppercase;display:flex;align-items:center;gap:5px;padding:8px 0;transition:color .2s;}
+.nav-dropdown>button:hover{color:var(--text);}
+.dda{display:inline-block;transition:transform .25s;font-size:10px;}
+.nav-dropdown.open>button{color:var(--titan);}
+.nav-dropdown.open .dda{transform:rotate(180deg);}
+.dd-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--surface2);border:1px solid rgba(255,255,255,0.13);border-radius:10px;min-width:195px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.8);}
+.nav-dropdown.open .dd-menu{display:block;animation:ddIn .2s ease;}
+@keyframes ddIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.dd-menu button,.dd-menu a{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:11px 16px;font-size:13px;color:var(--muted);text-decoration:none;background:none;border:none;cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:500;transition:background .15s,color .15s;}
+.dd-menu button:hover,.dd-menu a:hover{background:rgba(232,160,0,0.1);color:var(--titan);}
+.dd-menu hr{border:none;border-top:1px solid var(--border);margin:3px 0;}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:400;background:rgba(0,0,0,0.9);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.active{display:flex;}
+@keyframes mIn{from{opacity:0;transform:scale(.88) translateY(28px);}to{opacity:1;transform:scale(1) translateY(0);}}
+
+.modal-apropos{background:var(--surface);border:1px solid rgba(232,160,0,0.3);border-radius:20px;padding:3rem 2.5rem;max-width:460px;width:100%;text-align:center;animation:mIn .35s ease;}
+.photo-wrap{width:130px;height:130px;border-radius:50%;overflow:hidden;border:3px solid var(--titan);margin:0 auto 1.5rem;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:48px;}
+.photo-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+.modal-apropos h2{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--titan);letter-spacing:1px;margin-bottom:.35rem;}
+.modal-apropos .role{font-size:12px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:1.25rem;}
+.modal-apropos .bio{font-size:14px;color:var(--text);line-height:1.65;margin-bottom:1.75rem;}
+
+.modal-regles{background:var(--surface);border:1px solid rgba(26,127,196,0.3);border-radius:20px;padding:2.5rem;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;animation:mIn .35s ease;}
+.modal-regles h2{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--atlas);letter-spacing:1px;margin-bottom:1.5rem;text-align:center;}
+.rs{margin-bottom:1.5rem;}
+.rs h3{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--titan);margin-bottom:.6rem;border-left:3px solid var(--titan);padding-left:.75rem;}
+.rs p,.rs li{font-size:13px;color:var(--muted);line-height:1.65;}
+.rs ul{padding-left:1.2rem;}.rs li{margin-bottom:.3rem;}
+.pts-table{width:100%;border-collapse:collapse;margin-top:.5rem;}
+.pts-table th{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:5px 7px;border-bottom:1px solid var(--border);text-align:left;}
+.pts-table td{font-size:12px;padding:5px 7px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.pts-table td:last-child{color:var(--titan);font-weight:700;text-align:right;}
+.rank-pills{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.5rem;}
+.rpill{flex:1;min-width:115px;background:var(--surface2);border-radius:8px;padding:.55rem .75rem;border:1px solid var(--border);}
+.rpill .rv{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;}
+.rpill .rl{font-size:11px;color:var(--muted);margin-top:.15rem;}
+
+.modal-classement{background:var(--surface);border:1px solid rgba(232,160,0,0.25);border-radius:20px;padding:2.5rem;max-width:580px;width:100%;max-height:88vh;overflow-y:auto;animation:mIn .35s ease;}
+.modal-classement h2{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--titan);letter-spacing:1px;margin-bottom:1.5rem;text-align:center;}
+.lb-list{display:flex;flex-direction:column;gap:.5rem;}
+.lb-row{display:flex;align-items:center;gap:.9rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.7rem .95rem;transition:border-color .2s;}
+.lb-row.top1{border-color:rgba(255,215,0,.5);}
+.lb-row.top2{border-color:rgba(192,192,192,.4);}
+.lb-row.top3{border-color:rgba(205,127,50,.4);}
+.lb-row.me{border-color:rgba(232,160,0,.5);background:rgba(232,160,0,.05);}
+.lb-pos{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:var(--muted);min-width:30px;text-align:center;}
+.lb-pos.g{color:#FFD700;}.lb-pos.s{color:#C0C0C0;}.lb-pos.b{color:#CD7F32;}
+.lb-name{flex:1;font-size:15px;font-weight:600;}
+.lb-team{font-size:11px;color:var(--muted);}
+.lb-pts{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--titan);}
+.lb-missions{font-size:11px;color:var(--muted);text-align:right;}
+.lb-empty{text-align:center;padding:2rem;color:var(--muted);font-size:14px;}
+
+.pseudo-wrap{margin-bottom:1.5rem;}
+.pseudo-wrap label{display:block;font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:.5rem;}
+.pseudo-wrap input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:15px;outline:none;transition:border-color .2s;}
+.pseudo-wrap input:focus{border-color:var(--titan);}
+
+.btn-fermer{padding:10px 28px;background:none;border:1.5px solid var(--titan);color:var(--titan);font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;border-radius:8px;cursor:pointer;transition:background .2s,color .2s;}
+.btn-fermer:hover{background:var(--titan);color:#000;}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh;padding-top:60px;}
+.screen.active{display:block;animation:scrIn .4s ease;}
+@keyframes scrIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+#screen-team.active,#screen-victory.active{display:flex;}
+
+/* MENU */
+#screen-menu{position:relative;overflow:hidden;}
+.hbg{position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(232,160,0,.06) 0%,transparent 60%),radial-gradient(ellipse at 80% 30%,rgba(26,127,196,.06) 0%,transparent 60%);}
+.hgrid{position:absolute;inset:0;opacity:.025;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;}
+.hero-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 60px);padding:2rem;text-align:center;}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:4px;color:var(--titan);text-transform:uppercase;margin-bottom:1rem;border:1px solid rgba(232,160,0,.3);padding:4px 16px;border-radius:20px;}
+.hero-title{font-family:'Barlow Condensed',sans-serif;font-size:clamp(50px,10vw,94px);font-weight:900;line-height:.93;text-transform:uppercase;letter-spacing:-1px;margin-bottom:.5rem;}
+.hero-title .l1{color:var(--text);}.hero-title .l2{color:var(--titan);display:block;}.hero-title .l3{color:var(--text);font-size:.52em;letter-spacing:6px;display:block;}
+.hero-sub{font-size:16px;color:var(--muted);max-width:520px;margin:1.2rem auto 2.5rem;line-height:1.5;}
+.companies-row{display:flex;gap:.9rem;margin-bottom:2.5rem;flex-wrap:wrap;justify-content:center;}
+.cbadge{display:flex;align-items:center;gap:9px;background:var(--surface);border-radius:8px;padding:9px 18px;border:1px solid var(--border);}
+.dot{width:9px;height:9px;border-radius:50%;}
+.dot.t{background:var(--titan);box-shadow:0 0 7px var(--titan);}
+.dot.a{background:var(--atlas);box-shadow:0 0 7px var(--atlas);}
+.cbadge span{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;}
+.msec{width:100%;max-width:980px;}
+.msec-title{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:.85rem;text-align:left;}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:.8rem;margin-bottom:2rem;}
+.mcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.3rem;cursor:pointer;text-align:left;transition:border-color .2s,transform .18s,box-shadow .18s;position:relative;overflow:hidden;}
+.mcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.mc-t::before{background:var(--titan);}
+.mc-a::before{background:var(--atlas);}
+.mc-d::before{background:var(--danger);}
+.mcard.locked{opacity:.35;cursor:not-allowed;}
+.mcard:not(.locked):hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.5);}
+.mc-t:not(.locked):hover{border-color:rgba(232,160,0,.4);}
+.mc-a:not(.locked):hover{border-color:rgba(26,127,196,.4);}
+.mc-d:not(.locked):hover{border-color:rgba(214,59,47,.4);}
+.mnum{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:.35rem;}
+.mcard h3{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.5px;margin-bottom:.25rem;}
+.mcard p{font-size:12px;color:var(--muted);line-height:1.45;}
+.lock-badge{position:absolute;top:.85rem;right:.85rem;font-size:16px;}
+.mdiff{display:flex;gap:3px;margin-top:.5rem;}
+.dd{width:7px;height:7px;border-radius:50%;background:var(--border);}
+.dd.e{background:var(--success);}.dd.m{background:var(--titan);}.dd.h{background:var(--danger);}
+.mbest{font-size:11px;color:var(--muted);margin-top:.35rem;}
+.mbest span{color:var(--titan);font-weight:700;}
+
+/* TEAM SELECT */
+#screen-team{flex-direction:column;align-items:center;justify-content:center;padding:80px 1rem 2rem;}
+.team-title{font-family:'Barlow Condensed',sans-serif;font-size:clamp(28px,6vw,48px);font-weight:900;text-transform:uppercase;letter-spacing:2px;text-align:center;margin-bottom:1.75rem;}
+.teams-row{display:flex;gap:1.4rem;flex-wrap:wrap;justify-content:center;margin-bottom:1.75rem;}
+.team-card{background:var(--surface);border-radius:16px;border:2px solid var(--border);padding:1.75rem 2.2rem;text-align:center;cursor:pointer;transition:all .22s;min-width:215px;}
+.team-card:hover{transform:translateY(-4px);}
+.team-card.tt:hover{border-color:var(--titan);box-shadow:0 0 28px rgba(232,160,0,.2);}
+.team-card.ta:hover{border-color:var(--atlas);box-shadow:0 0 28px rgba(26,127,196,.2);}
+.team-card.selected.tt{border-color:var(--titan);background:rgba(232,160,0,.07);}
+.team-card.selected.ta{border-color:var(--atlas);background:rgba(26,127,196,.07);}
+.ticon{font-size:40px;margin-bottom:.55rem;}
+.team-card h3{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.3rem;}
+.tmotto{font-size:12px;color:var(--muted);font-style:italic;}
+.tstats{margin-top:.85rem;display:flex;gap:.85rem;justify-content:center;}
+.ts{font-size:11px;color:var(--muted);text-align:center;}
+.ts strong{display:block;font-size:16px;font-weight:700;}
+
+/* GAME */
+#screen-game{background:var(--bg);}
+.game-layout{display:grid;grid-template-columns:1fr 278px;min-height:calc(100vh - 60px);}
+.game-main{padding:1.35rem;border-right:1px solid var(--border);}
+.game-sidebar{padding:1.1rem;background:var(--surface);display:flex;flex-direction:column;gap:.8rem;overflow-y:auto;max-height:calc(100vh - 60px);position:sticky;top:60px;}
+.hud{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-radius:10px;padding:8px 13px;margin-bottom:1.1rem;border:1px solid var(--border);flex-wrap:wrap;gap:6px;}
+.hud-item{display:flex;flex-direction:column;align-items:center;}
+.hlbl{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.hval{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;}
+.gold{color:var(--titan);}.blue{color:var(--atlas);}.red{color:var(--danger);}
+
+.timer-wrap{margin-bottom:.9rem;}
+.timer-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:.25rem;}
+.timer-bar{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;}
+.timer-fill{height:100%;background:var(--success);border-radius:2px;transition:background .5s;}
+
+.phase-banner{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--titan);margin-bottom:.65rem;display:flex;align-items:center;gap:7px;}
+.phase-banner::before{content:'';display:block;width:20px;height:2px;background:var(--titan);}
+
+.scene-container{border-radius:12px;overflow:hidden;margin-bottom:1rem;border:1px solid var(--border);background:var(--surface2);aspect-ratio:16/7;position:relative;display:flex;align-items:center;justify-content:center;}
+.scene-container img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.scene-fallback{font-size:68px;position:relative;z-index:1;}
+.scene-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.82));padding:.8rem;display:flex;gap:.45rem;flex-wrap:wrap;z-index:2;}
+.chip{background:rgba(0,0,0,.65);border:1px solid var(--border);border-radius:20px;padding:2px 8px;font-size:10px;font-weight:600;color:var(--text);}
+.chip.warn{border-color:rgba(214,59,47,.5);color:#FF8070;}
+.chip.ok{border-color:rgba(42,157,92,.5);color:#5FD99A;}
+
+.narration{background:var(--surface2);border-left:3px solid var(--titan);border-radius:0 8px 8px 0;padding:.85rem 1rem;margin-bottom:1rem;animation:slideIn .4s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:translateX(0);}}
+.nname{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--titan);margin-bottom:.28rem;}
+.narration p{font-size:13px;line-height:1.6;}
+
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.6rem;margin-bottom:1rem;animation:slideIn .4s ease;}
+.acard{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.65rem;}
+.acard .ai{font-size:18px;margin-bottom:.22rem;}
+.acard .al{font-size:10px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:.15rem;}
+.acard .av{font-size:12px;font-weight:600;}
+.av.cr{color:var(--danger);}.av.wa{color:var(--titan);}.av.ok{color:var(--success);}
+
+.qbox{background:var(--surface);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:1.1rem;margin-bottom:.85rem;animation:slideIn .4s ease;}
+.qbox h4{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;margin-bottom:.85rem;letter-spacing:.5px;line-height:1.3;}
+.choices{display:flex;flex-direction:column;gap:.45rem;}
+.cbtn{display:flex;align-items:flex-start;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.75rem .9rem;cursor:pointer;text-align:left;transition:all .15s;width:100%;font-family:'Rajdhani',sans-serif;font-size:13px;color:var(--text);animation:choiceIn .3s ease both;}
+@keyframes choiceIn{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:translateY(0);}}
+.cbtn:nth-child(1){animation-delay:.04s;}.cbtn:nth-child(2){animation-delay:.08s;}.cbtn:nth-child(3){animation-delay:.12s;}.cbtn:nth-child(4){animation-delay:.16s;}
+.cbtn:not(:disabled):hover{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.04);transform:translateX(3px);}
+.cbtn:disabled{cursor:default;}
+.cl{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;color:var(--muted);min-width:16px;margin-top:1px;}
+.cbtn.correct{border-color:var(--success);background:rgba(42,157,92,.12);animation:cPulse .4s ease;}
+@keyframes cPulse{0%{transform:scale(1)}40%{transform:scale(1.02)}100%{transform:scale(1)}}
+.cbtn.correct .cl{color:var(--success);}
+.cbtn.wrong{border-color:var(--danger);background:rgba(214,59,47,.1);animation:wShake .4s ease;}
+@keyframes wShake{0%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}100%{transform:translateX(0)}}
+.cbtn.wrong .cl{color:var(--danger);}
+
+.fbox{display:none;border-radius:10px;padding:.9rem 1.1rem;margin-bottom:.85rem;font-size:13px;line-height:1.55;}
+.fbox.show{display:block;animation:slideIn .35s ease;}
+.fbox.good{background:rgba(42,157,92,.1);border:1px solid rgba(42,157,92,.3);color:#5FD99A;}
+.fbox.bad{background:rgba(214,59,47,.08);border:1px solid rgba(214,59,47,.3);color:#FF8070;}
+.fh{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:1px;margin-bottom:.28rem;}
+.speech{margin-top:.5rem;font-style:italic;font-size:12px;color:var(--muted);border-left:2px solid currentColor;padding-left:.6rem;}
+
+/* SCORE POPUP */
+.spop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Barlow Condensed',sans-serif;font-size:60px;font-weight:900;color:var(--titan);text-shadow:0 0 30px rgba(232,160,0,.5);pointer-events:none;z-index:900;animation:spopAnim 1.2s ease forwards;}
+@keyframes spopAnim{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}60%{opacity:1;transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(-50%,-100%) scale(.9)}}
+
+/* SIDEBAR */
+.spanel{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.9rem;}
+.spanel h4{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;}
+.sbig{font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:900;color:var(--titan);text-align:center;line-height:1;transition:all .3s;}
+.slbl{font-size:10px;color:var(--muted);text-align:center;letter-spacing:1px;text-transform:uppercase;}
+.rwrap{margin-bottom:.5rem;}
+.rlbl{display:flex;justify-content:space-between;font-size:11px;margin-bottom:.22rem;}
+.rlbl span:last-child{font-weight:700;}
+.rbar{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;}
+.rfill{height:100%;border-radius:2px;transition:width .7s ease;}
+.vlist{display:flex;flex-direction:column;gap:.38rem;}
+.vi-row{display:flex;align-items:center;gap:6px;font-size:11px;padding:.42rem .5rem;background:var(--surface);border-radius:6px;border:1px solid var(--border);}
+.vi-ic{font-size:14px;}
+.vst{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.vst.ready{color:var(--success);}.vst.deployed{color:var(--titan);}
+.plist{display:flex;flex-direction:column;gap:.3rem;}
+.pitem{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);padding:.28rem .42rem;border-radius:4px;transition:all .3s;}
+.pitem.done{color:var(--success);}.pitem.cur{color:var(--titan);background:rgba(232,160,0,.08);font-weight:600;}
+.pdot{width:6px;height:6px;border-radius:50%;background:var(--border);flex-shrink:0;transition:all .3s;}
+.pitem.done .pdot{background:var(--success);}
+.pitem.cur .pdot{background:var(--titan);box-shadow:0 0 5px var(--titan);}
+
+.btn-nav{padding:10px 22px;border-radius:8px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;transition:all .18s;border:none;}
+.btn-p{background:var(--titan);color:#000;}.btn-p:hover{background:#FFB800;transform:translateY(-1px);}
+.btn-o{background:none;border:1px solid var(--border);color:var(--muted);}.btn-o:hover{border-color:var(--text);color:var(--text);}
+.btn-p:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+#btn-next{display:none;align-items:center;gap:5px;}
+#btn-next.show{display:inline-flex;}
+
+/* VICTORY */
+#screen-victory{flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 2rem 2rem;}
+.vico{font-size:76px;margin-bottom:1.2rem;animation:pop .5s .3s both;}
+@keyframes pop{from{transform:scale(0) rotate(-20deg);}to{transform:scale(1) rotate(0deg);}}
+.vtitle{font-family:'Barlow Condensed',sans-serif;font-size:clamp(42px,9vw,76px);font-weight:900;text-transform:uppercase;color:var(--titan);letter-spacing:-1px;line-height:1;margin-bottom:.35rem;}
+.vsub{font-size:16px;color:var(--muted);margin-bottom:1.3rem;}
+.rnk{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:5px 18px;border-radius:20px;margin-bottom:1.6rem;}
+.re{background:rgba(232,160,0,.15);color:var(--titan);border:1px solid rgba(232,160,0,.4);}
+.rg{background:rgba(42,157,92,.15);color:var(--success);border:1px solid rgba(42,157,92,.4);}
+.rb{background:rgba(26,127,196,.15);color:var(--atlas);border:1px solid rgba(26,127,196,.4);}
+.vstats{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:1.6rem;}
+.vst2{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.6rem;}
+.vst2 .vv{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:900;color:var(--titan);}
+.vst2 .vl{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+
+/* CONFETTI */
+.cf{position:fixed;width:9px;height:9px;pointer-events:none;z-index:900;border-radius:2px;animation:cfFall linear forwards;}
+@keyframes cfFall{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+@media(max-width:760px){
+  .game-layout{grid-template-columns:1fr;}
+  .game-sidebar{border-top:1px solid var(--border);position:static;max-height:none;}
+  .mgrid{grid-template-columns:1fr;}
+  nav{padding:0 1rem;}
+  .nav-links{gap:1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- PHASE TRANSITION -->
+<div id="phase-transition">
+  <div id="pt-box">
+    <div id="pt-label">Chargement</div>
+    <div id="pt-title">Phase suivante</div>
+    <div id="pt-bar"><div id="pt-fill"></div></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand" onclick="goMenu()">⚙ Dépanneur <span>Extrême</span></div>
+  <div class="nav-links">
+    <a onclick="goMenu()">Accueil</a>
+    <a onclick="openModal('mClassement')">🏆 Classement</a>
+    <button class="nav-sound" id="soundBtn" onclick="toggleSound()" title="Son">🔊</button>
+    <div class="nav-dropdown" id="ddAbout">
+      <button onclick="toggleDD('ddAbout')">À propos <span class="dda">▾</span></button>
+      <div class="dd-menu">
+        <button onclick="openModal('mApropos')">👤 L'équipe</button>
+        <hr>
+        <button onclick="openModal('mRegles')">📋 Règles du jeu</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MODAL À PROPOS -->
+<div class="modal-overlay" id="mApropos" onclick="closeOut(event,'mApropos')">
+  <div class="modal-apropos">
+    <div class="photo-wrap"><img src="rachid.jpg" alt="Rachid" onerror="this.style.display='none';this.parentNode.innerHTML='🧑‍🔧';"></div>
+    <h2>Rachid</h2>
+    <div class="role">Créateur · Game Designer</div>
+    <div class="bio">Passionné de dépannage lourd et de simulation de crise, j'ai conçu <strong>Dépanneur de l'Extrême</strong> pour plonger les joueurs au cœur d'interventions réelles. Titan Recovery et Atlas Heavy Rescue s'affrontent pour la suprématie du sauvetage lourd.</div>
+    <button class="btn-fermer" onclick="closeModal('mApropos')">✕ Fermer</button>
+  </div>
+</div>
+
+<!-- MODAL RÈGLES -->
+<div class="modal-overlay" id="mRegles" onclick="closeOut(event,'mRegles')">
+  <div class="modal-regles">
+    <h2>📋 Règles du Jeu</h2>
+    <div class="rs"><h3>🎯 Objectif</h3><p>Vous dirigez une équipe de dépannage lourd face à des urgences réelles. Chaque mission exige analyse, précision et sang-froid. Sauver le chauffeur, préserver le véhicule, protéger la cargaison — sans mettre votre équipe en danger.</p></div>
+    <div class="rs"><h3>⚙ Déroulement</h3><ul><li>Chaque mission comporte <strong>5 phases</strong> : Analyse → Sécurisation → Sauvetage → Extraction → Finalisation.</li><li>À chaque phase : observez la situation, lisez les données, choisissez <strong>une action parmi 4</strong>.</li><li>Aucun indice visuel — réfléchissez avant de cliquer.</li><li>Pas de retour en arrière. Chaque décision est définitive.</li><li>Un timer de 30 secondes par phase — au-delà, pénalité de 5 points.</li></ul></div>
+    <div class="rs"><h3>🏆 Points par phase</h3>
+    <table class="pts-table"><tr><th>Phase</th><th>Bonne décision</th><th>Pts</th></tr>
+    <tr><td>1 — Analyse</td><td>Sécurisation initiale</td><td>+10</td></tr>
+    <tr><td>2 — Positionnement</td><td>Placement véhicules</td><td>+15</td></tr>
+    <tr><td>3 — Sauvetage</td><td>Extraction blessé</td><td>+20</td></tr>
+    <tr><td>4 — Extraction</td><td>Technique lourde</td><td>+25</td></tr>
+    <tr><td>5 — Finalisation</td><td>Clôture pro</td><td>+10</td></tr>
+    </table></div>
+    <div class="rs"><h3>⭐ Classement</h3><div class="rank-pills">
+      <div class="rpill"><div class="rv" style="color:var(--titan)">80 pts</div><div class="rl">Expert Légendaire</div></div>
+      <div class="rpill"><div class="rv" style="color:var(--success)">50–79</div><div class="rl">Confirmé</div></div>
+      <div class="rpill"><div class="rv" style="color:var(--atlas)">0–49</div><div class="rl">Apprenti</div></div>
+    </div></div>
+    <div class="rs"><h3>🚛 Équipes</h3><ul>
+      <li><strong style="color:var(--titan)">Titan Recovery</strong> — Treuil 95T, force maximale, terrains extrêmes.</li>
+      <li><strong style="color:var(--atlas)">Atlas Heavy Rescue</strong> — Treuil 75T, précision chirurgicale, extractions complexes.</li>
+    </ul></div>
+    <div style="text-align:center;margin-top:1.5rem;"><button class="btn-fermer" onclick="closeModal('mRegles')">✕ Fermer</button></div>
+  </div>
+</div>
+
+<!-- MODAL CLASSEMENT -->
+<div class="modal-overlay" id="mClassement" onclick="closeOut(event,'mClassement')">
+  <div class="modal-classement">
+    <h2>🏆 Classement Global</h2>
+    <div class="pseudo-wrap">
+      <label>Votre pseudo</label>
+      <input type="text" id="pseudo-input" placeholder="Entrez votre nom..." maxlength="20" oninput="savePseudo()">
+    </div>
+    <div class="lb-list" id="lb-list"><div class="lb-empty">Aucun score enregistré.<br>Terminez une mission pour apparaître !</div></div>
+    <div style="text-align:center;margin-top:1.5rem;"><button class="btn-fermer" onclick="closeModal('mClassement')">✕ Fermer</button></div>
+  </div>
+</div>
+
+<!-- SCREEN MENU -->
+<div class="screen active" id="screen-menu">
+  <div class="hbg"></div><div class="hgrid"></div>
+  <div class="hero-content">
+    <div class="eyebrow">Jeu de stratégie · Dépannage lourd</div>
+    <h1 class="hero-title"><span class="l1">Dépanneur</span><span class="l2">de l'Extrême</span><span class="l3">Saison 1</span></h1>
+    <p class="hero-sub">Deux entreprises. Des missions impossibles. Chaque décision compte. Sauverez-vous le camion, la cargaison — et votre équipe ?</p>
+    <div class="companies-row">
+      <div class="cbadge"><div class="dot t"></div><span style="color:var(--titan)">Titan Recovery</span></div>
+      <div style="font-size:13px;color:var(--muted);display:flex;align-items:center">VS</div>
+      <div class="cbadge"><div class="dot a"></div><span style="color:var(--atlas)">Atlas Heavy Rescue</span></div>
+    </div>
+    <div class="msec">
+      <div class="msec-title">Sélectionnez une mission</div>
+      <div class="mgrid" id="mission-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN ÉQUIPE -->
+<div class="screen" id="screen-team">
+  <div style="font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:.75rem;" id="team-mission-label">Mission 01</div>
+  <div class="team-title">Choisissez votre équipe</div>
+  <div class="teams-row">
+    <div class="team-card tt" id="card-titan" onclick="selectTeam('titan')">
+      <div class="ticon">🟡</div>
+      <h3 style="color:var(--titan)">Titan Recovery</h3>
+      <div class="tmotto">"On extrait l'inextricable"</div>
+      <div class="tstats">
+        <div class="ts"><strong style="color:var(--titan)">95T</strong>Treuil</div>
+        <div class="ts"><strong style="color:var(--titan)">★★★★★</strong>Force</div>
+        <div class="ts"><strong style="color:var(--titan)">★★★★☆</strong>Vitesse</div>
+      </div>
+    </div>
+    <div class="team-card ta" id="card-atlas" onclick="selectTeam('atlas')">
+      <div class="ticon">🔵</div>
+      <h3 style="color:var(--atlas)">Atlas Heavy Rescue</h3>
+      <div class="tmotto">"Précision sous pression"</div>
+      <div class="tstats">
+        <div class="ts"><strong style="color:var(--atlas)">75T</strong>Treuil</div>
+        <div class="ts"><strong style="color:var(--atlas)">★★★★☆</strong>Force</div>
+        <div class="ts"><strong style="color:var(--atlas)">★★★★★</strong>Précision</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:.9rem;flex-wrap:wrap;justify-content:center">
+    <button class="btn-nav btn-o" onclick="goMenu()">← Retour</button>
+    <button class="btn-nav btn-p" id="btn-confirm" onclick="confirmTeam()" disabled>Confirmer →</button>
+  </div>
+</div>
+
+<!-- SCREEN JEU -->
+<div class="screen" id="screen-game">
+  <div class="game-layout">
+    <div class="game-main">
+      <div class="hud">
+        <div class="hud-item"><span class="hlbl">Équipe</span><span class="hval gold" id="h-team">—</span></div>
+        <div class="hud-item"><span class="hlbl">Mission</span><span class="hval" id="h-mission">01</span></div>
+        <div class="hud-item"><span class="hlbl">Phase</span><span class="hval blue" id="h-phase">1/5</span></div>
+        <div class="hud-item"><span class="hlbl">Score</span><span class="hval gold" id="h-score">0</span></div>
+        <div class="hud-item"><span class="hlbl">Risque</span><span class="hval red" id="h-risk">🟠 ÉLEVÉ</span></div>
+        <div class="hud-item"><span class="hlbl">Timer</span><span class="hval" id="h-timer" style="color:var(--success)">30s</span></div>
+      </div>
+      <div class="timer-wrap">
+        <div class="timer-lbl"><span>Temps de décision</span><span id="t-lbl">30s</span></div>
+        <div class="timer-bar"><div class="timer-fill" id="t-fill" style="width:100%"></div></div>
+      </div>
+      <div class="phase-banner" id="phase-banner">Phase 1</div>
+      <div class="scene-container">
+        <div class="scene-fallback" id="scene-emoji">🚛</div>
+        <img id="scene-img" src="" alt="" style="display:none">
+        <div class="scene-overlay" id="scene-chips"></div>
+      </div>
+      <div class="narration"><div class="nname" id="nname">Chef d'équipe</div><p id="ntext">Chargement...</p></div>
+      <div class="agrid" id="agrid" style="display:none"></div>
+      <div class="qbox"><h4 id="qtext"></h4><div class="choices" id="choices"></div></div>
+      <div class="fbox" id="fbox"></div>
+      <div style="margin-top:.9rem">
+        <button class="btn-nav btn-p" id="btn-next" onclick="nextPhase()">Phase suivante →</button>
+      </div>
+    </div>
+    <div class="game-sidebar">
+      <div class="spanel"><h4>📊 Score</h4><div class="sbig" id="sb-score">0</div><div class="slbl">points</div></div>
+      <div class="spanel"><h4>⚠ Risques</h4>
+        <div class="rwrap"><div class="rlbl"><span>Camion</span><span id="rt" style="color:var(--danger)">85%</span></div><div class="rbar"><div class="rfill" id="bt" style="width:85%;background:var(--danger)"></div></div></div>
+        <div class="rwrap"><div class="rlbl"><span>Cargaison</span><span id="rc" style="color:var(--titan)">70%</span></div><div class="rbar"><div class="rfill" id="bc" style="width:70%;background:var(--titan)"></div></div></div>
+        <div class="rwrap"><div class="rlbl"><span>Équipe</span><span id="re" style="color:var(--atlas)">40%</span></div><div class="rbar"><div class="rfill" id="be" style="width:40%;background:var(--atlas)"></div></div></div>
+      </div>
+      <div class="spanel"><h4>🚛 Flotte</h4><div class="vlist" id="vlist"></div></div>
+      <div class="spanel"><h4>📋 Progression</h4><div class="plist" id="plist"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN VICTOIRE -->
+<div class="screen" id="screen-victory">
+  <div class="vico">🏆</div>
+  <div class="vtitle" id="v-title">Mission accomplie !</div>
+  <div class="vsub" id="v-sub">Extraction réussie</div>
+  <div class="rnk re" id="v-rank">Expert Légendaire</div>
+  <div class="vstats">
+    <div class="vst2"><div class="vv" id="vs-score">0</div><div class="vl">Points</div></div>
+    <div class="vst2"><div class="vv" id="vs-correct">0/5</div><div class="vl">Décisions correctes</div></div>
+    <div class="vst2"><div class="vv" id="vs-pct">0%</div><div class="vl">Performance</div></div>
+  </div>
+  <div style="display:flex;gap:.9rem;flex-wrap:wrap;justify-content:center">
+    <button class="btn-nav btn-o" onclick="goMenu()">← Menu principal</button>
+    <button class="btn-nav btn-p" onclick="replayMission()">Rejouer ↺</button>
+    <button class="btn-nav btn-o" onclick="openModal('mClassement')">🏆 Classement</button>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// AUDIO ENGINE — Web Audio API synthesizer (no external files)
+// ================================================================
+let audioCtx = null;
+let soundOn = true;
+
+function getAudio(){
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, type, duration, vol=0.3, delay=0){
+  if(!soundOn) return;
+  try{
+    const ac = getAudio();
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.type = type; osc.frequency.value = freq;
+    const t = ac.currentTime + delay;
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(vol, t+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t+duration);
+    osc.start(t); osc.stop(t+duration+0.05);
+  }catch(e){}
+}
+
+function playSuccess(){
+  playTone(440,'sine',.15,.25,0);
+  playTone(550,'sine',.15,.25,.12);
+  playTone(660,'sine',.3,.3,.24);
+  playTone(880,'sine',.4,.2,.38);
+}
+
+function playError(){
+  playTone(200,'sawtooth',.12,.25,0);
+  playTone(160,'sawtooth',.2,.2,.14);
+}
+
+function playClick(){
+  playTone(800,'sine',.05,.12);
+}
+
+function playPhaseTransition(){
+  playTone(330,'triangle',.1,.2,0);
+  playTone(440,'triangle',.1,.2,.1);
+  playTone(550,'triangle',.2,.25,.2);
+}
+
+function playVictory(){
+  [440,550,660,880,1100].forEach((f,i)=>playTone(f,'sine',.5,.25,i*.12));
+}
+
+function playAmbient(){
+  // Low rumble loop simulation
+  if(!soundOn || !audioCtx) return;
+}
+
+function toggleSound(){
+  soundOn = !soundOn;
+  document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  playClick();
+}
+
+// ================================================================
+// MISSIONS DATA
+// ================================================================
+const MISSIONS = [
+  // ── MISSION 1 ──────────────────────────────────────────────
+  {
+    id:1, title:"Le Géant du Ravin", emoji:"🏔",
+    team:"titan", difficulty:[1,0,0],
+    desc:"Semi-remorque transportant 38T d'acier. Cabine suspendue dans le vide. Extraction critique.",
+    img:"images/m1_cover.jpg",
+    vehicles:[
+      {ic:"🚛",n:"Dépanneuse 50T"},{ic:"🏗",n:"Grue mobile"},
+      {ic:"🚒",n:"Secours médical"},{ic:"⛽",n:"Rotateur 75T"}
+    ],
+    phases:[
+      {label:"Analyse de la situation",emoji:"🏔",img:"m1_cover.jpg",
+       chips:[{t:"Ravin : 40 m"},{t:"Inclinaison : 65°",w:1},{t:"Météo : bruine",w:1},{t:"Poids : 38 T",w:1}],
+       narrator:"Chef d'équipe Karim",
+       narration:"Un semi-remorque transportant des bobines d'acier a dérapé et basculé dans un ravin. La cabine est suspendue dans le vide. Le chauffeur est conscient mais coincé. La remorque tient sur trois attaches. Vous avez environ 20 minutes.",
+       analysis:[
+         {i:"📐",l:"Angle cabine",v:"65°",s:"cr"},{i:"⚖",l:"Poids total",v:"38 tonnes",s:"wa"},
+         {i:"🌧",l:"Météo",v:"Bruine légère",s:"wa"},{i:"🪨",l:"Stabilité sol",v:"Instable",s:"cr"},
+         {i:"📏",l:"Profondeur",v:"40 mètres",s:"cr"},{i:"👤",l:"Chauffeur",v:"Conscient",s:"ok"}
+       ],
+       q:"Vous venez d'arriver sur les lieux. Quelle est votre première décision ?",
+       choices:[
+         {l:"A",t:"Brancher immédiatement le câble de treuil au camion pour commencer la récupération avant que la situation empire.",c:false},
+         {l:"B",t:"Envoyer un technicien descendre dans le ravin pour avoir une vue rapprochée du châssis.",c:false},
+         {l:"C",t:"Établir un périmètre de sécurité, poser des ancres et évaluer la stabilité du terrain depuis le bord.",c:true},
+         {l:"D",t:"Contacter l'hélicoptère de secours et attendre son arrivée sans intervenir.",c:false}
+       ],
+       fb:{ok:{h:"+10 Points — Décision professionnelle",t:"Sécuriser la zone avant toute intervention est la règle d'or du dépannage lourd. Cette étape protège l'équipe et donne une lecture correcte de la situation.",sp:"« Personne ne touche au camion tant que le terrain n'est pas stabilisé. Périmètre, ancres, évaluation. »"},
+           ko:{h:"Décision risquée — Score nul",t:"Agir sans sécurisation expose l'équipe à des accidents et peut précipiter la chute du véhicule.",sp:"« Stop. On repart de zéro. Une équipe non sécurisée sur ce terrain, c'est une deuxième victime assurée. »"}},
+       r:{t:85,c:70,e:40},rok:{t:75,c:60,e:20}},
+      {label:"Sécurisation du terrain",emoji:"⚓",img:"m1_p1.jpg",
+       chips:[{t:"Zone sécurisée ✓",w:0},{t:"Câble provisoire posé"},{t:"Temps estimé : 16 min",w:1}],
+       narrator:"Technicien Sami",
+       narration:"Périmètre établi. Un câble provisoire est fixé à la remorque depuis le bord. Le chauffeur signale des douleurs à l'épaule. Il faut maintenant positionner la dépanneuse principale.",
+       analysis:null,
+       q:"La dépanneuse 50T est arrivée. Comment la positionnez-vous par rapport au ravin ?",
+       choices:[
+         {l:"A",t:"En bord de falaise, câble en descente directe pour un angle de traction maximal.",c:false},
+         {l:"B",t:"À 15 mètres en retrait, alignée à 45° avec ancrage double au sol.",c:true},
+         {l:"C",t:"De l'autre côté du ravin pour une traction horizontale avec poulie de renvoi.",c:false},
+         {l:"D",t:"Sur la route principale à l'horizontale, câble tendu sans ancrage supplémentaire.",c:false}
+       ],
+       fb:{ok:{h:"+15 Points — Positionnement technique parfait",t:"Le recul de 15m avec double ancrage répartit les forces. L'angle de 45° maximise l'efficacité sans surcharger le câble.",sp:"« Ancres plantées, angle contrôlé. Si le sol cède en avant, on ne bascule pas. C'est du bon travail. »"},
+           ko:{h:"Positionnement insuffisant — Risque de bascule",t:"Positionner la dépanneuse trop près du bord sur sol saturé est extrêmement dangereux. Risque de renversement majeur.",sp:"« Non. Le sol est saturé à 2m du bord. On perd la dépanneuse dans le ravin si on reste là. »"}},
+       r:{t:75,c:60,e:20},rok:{t:55,c:45,e:15}},
+      {label:"Sauvetage du chauffeur",emoji:"🚒",img:"m1_p2.jpg",
+       chips:[{t:"Chauffeur : conscient"},{t:"Porte déformée",w:1},{t:"Attaches : 2/3",w:1}],
+       narrator:"Paramédic Leïla",
+       narration:"La dépanneuse est en position. Avant le treuillage, il faut extraire le chauffeur. Il est bloqué par la ceinture et la déformation de la portière. La cabine est en équilibre précaire.",
+       analysis:null,
+       q:"Le chauffeur est coincé dans la cabine suspendue. Comment procédez-vous à son extraction ?",
+       choices:[
+         {l:"A",t:"Briser la vitre côté passager et tirer le chauffeur dehors immédiatement pour gagner du temps.",c:false},
+         {l:"B",t:"Fixer un câble de sécurité sur la cabine, descendre un technicien en rappel avec matériel médical, extraction lente.",c:true},
+         {l:"C",t:"Attendre que le camion soit entièrement remonté sur la route avant d'extraire le chauffeur.",c:false},
+         {l:"D",t:"Demander au chauffeur de sortir seul par la fenêtre en se tenant au câble provisoire.",c:false}
+       ],
+       fb:{ok:{h:"+20 Points — Protocole d'extraction correct",t:"Stabiliser la cabine avant extraction est impératif. Le rappel protège technicien et blessé. L'extraction lente évite les traumatismes cervicaux.",sp:"« Câble de sécurité en place. Je descends avec collier cervical et sangles. On prend 4 minutes — on sauve une vie correctement. »"},
+           ko:{h:"Protocole incorrect — Risque vital",t:"Bouger le chauffeur brutalement peut aggraver les blessures et déséquilibrer la cabine.",sp:"« Stop ! Si la cabine part maintenant, on perd tout le monde. Aucune extraction sans câble de sécurité. »"}},
+       r:{t:55,c:45,e:15},rok:{t:55,c:45,e:5}},
+      {label:"Extraction du véhicule",emoji:"⛓",img:"m1_p3.jpg",
+       chips:[{t:"Chauffeur évacué ✓",w:0},{t:"Treuil armé"},{t:"2 attaches restantes",w:1}],
+       narrator:"Chef d'équipe Karim",
+       narration:"Le chauffeur est en sécurité. Maintenant : remonter 38 tonnes depuis 40 mètres à 65° d'inclinaison. La deuxième attache commence à fléchir sous la pression.",
+       analysis:null,
+       q:"Le câble de treuil est prêt. Quelle méthode d'extraction appliquez-vous sur le semi-remorque ?",
+       choices:[
+         {l:"A",t:"Lancer le treuil à pleine puissance pour remonter rapidement avant que les attaches lâchent.",c:false},
+         {l:"B",t:"Envoyer un homme au fond pour attacher un second câble sous la remorque.",c:false},
+         {l:"C",t:"Traction progressive à montée en puissance contrôlée avec grue de stabilisation latérale simultanée.",c:true},
+         {l:"D",t:"Utiliser uniquement la grue pour soulever le véhicule verticalement sans treuil.",c:false}
+       ],
+       fb:{ok:{h:"+25 Points — Technique maîtrisée",t:"La montée progressive évite les à-coups qui brisent les attaches. La grue latérale empêche la rotation et préserve la cargaison.",sp:"« 10% de tension. 20%. Le camion bouge. Doucement. La cargaison tient. Continuez au même rythme. »"},
+           ko:{h:"Technique inadaptée — Perte de cargaison",t:"Une traction brutale sur des attaches fragilisées provoque leur rupture instantanée.",sp:"« Les attaches ont lâché ! Coupez ! On recommence avec une approche contrôlée, sinon on perd tout. »"}},
+       r:{t:55,c:45,e:5},rok:{t:20,c:20,e:5}},
+      {label:"Clôture de l'intervention",emoji:"🏁",img:"m1_p4.jpg",
+       chips:[{t:"Camion récupéré ✓",w:0},{t:"Cargaison intacte ✓",w:0},{t:"Route à libérer",w:1}],
+       narrator:"Chef d'équipe Karim",
+       narration:"Le semi-remorque est sur la route. La cargaison est intacte. Un autre véhicule approche. L'intervention n'est pas officiellement terminée.",
+       analysis:null,
+       q:"Le camion est récupéré. Quelles actions entreprendrez-vous pour clôturer l'intervention ?",
+       choices:[
+         {l:"A",t:"Remballer le matériel et partir immédiatement — le travail principal est accompli.",c:false},
+         {l:"B",t:"Sécuriser le camion avec des calles, inspecter les dégâts, prévenir la gendarmerie, dégager la chaussée.",c:true},
+         {l:"C",t:"Laisser le camion sur le bas-côté et rentrer en attendant les instructions du client.",c:false},
+         {l:"D",t:"Prendre des photos pour documentation et rentrer sans autre formalité.",c:false}
+       ],
+       fb:{ok:{h:"+10 Points — Clôture professionnelle",t:"Un dépanneur ne quitte pas les lieux sans sécuriser le véhicule récupéré, inspecter la zone et informer les autorités. Obligation légale et déontologique.",sp:"« Calles posées, gendarmerie prévenue, chaussée dégagée. On fait le rapport et range le matériel. Mission terminée dans les règles. »"},
+           ko:{h:"Intervention non conforme",t:"Quitter sans sécurisation finale engage votre responsabilité civile et pénale.",sp:"« On ne part pas tant que la zone n'est pas propre et sécurisée. C'est notre réputation et notre licence. »"}},
+       r:{t:20,c:20,e:5},rok:{t:5,c:5,e:0}}
+    ]
+  },
+  // ── MISSION 2 ──────────────────────────────────────────────
+  {
+    id:2, title:"Bus Suspendu", emoji:"🚌",
+    team:"atlas", difficulty:[1,1,0],
+    desc:"Bus scolaire coincé sur un pont effondré. 32 élèves à bord. Accès impossible par la route.",
+    img:"images/m2_cover.jpg",
+    vehicles:[
+      {ic:"🚁",n:"Hélicoptère secours"},{ic:"🚛",n:"Dépanneuse 80T"},
+      {ic:"🏗",n:"Grue télescopique"},{ic:"🛥",n:"Bateau de secours"}
+    ],
+    phases:[
+      {label:"Analyse de la situation",emoji:"🌉",img:"m2_cover.jpg",
+       chips:[{t:"32 élèves à bord",w:1},{t:"Pont : structure fragilisée",w:1},{t:"Bus : 30% hors pont",w:1},{t:"Profondeur rivière : 8 m"}],
+       narrator:"Commandant Hassan",
+       narration:"Un bus scolaire a partiellement franchi un pont dont un pilier vient de céder. Le bus est en équilibre instable — 30% de sa longueur dans le vide au-dessus de la rivière. 32 élèves entre 8 et 12 ans sont à bord. Le conducteur est blessé au siège.",
+       analysis:[
+         {i:"🏗",l:"Pont",v:"Pilier cedé",s:"cr"},{i:"⚖",l:"Poids bus",v:"14 tonnes",s:"wa"},
+         {i:"💧",l:"Rivière",v:"8 m profond",s:"cr"},{i:"🌬",l:"Vent",v:"35 km/h",s:"wa"},
+         {i:"👦",l:"Passagers",v:"32 élèves",s:"cr"},{i:"🕐",l:"Stabilité",v:"10 min max",s:"cr"}
+       ],
+       q:"Le pont est instable et le bus penche vers la rivière. Quelle est votre première priorité absolue ?",
+       choices:[
+         {l:"A",t:"Demander aux élèves de descendre du bus côté route immédiatement sans attendre.",c:false},
+         {l:"B",t:"Faire avancer le bus en marche arrière pour le dégager du pont.",c:false},
+         {l:"C",t:"Stabiliser le bus avec câbles d'ancrage depuis la rive solide avant tout mouvement.",c:true},
+         {l:"D",t:"Envoyer plongeurs sous le pont pour évaluer les dommages structurels.",c:false}
+       ],
+       fb:{ok:{h:"+10 Points — Priorité correcte",t:"Ancrer le bus avant tout mouvement empêche le basculement. Sans stabilisation, une évacuation précipitée peut faire pencher davantage le véhicule.",sp:"« Câbles d'ancrage en priorité absolue. On ne bouge personne tant que le bus n'est pas sécurisé. Les enfants restent assis à l'arrière. »"},
+           ko:{h:"Décision dangereuse — Risque de basculement",t:"Tout mouvement sans ancrage préalable peut provoquer le basculement immédiat du bus dans la rivière.",sp:"« Non ! Le moindre mouvement non contrôlé et on perd le bus avec les enfants. Câbles d'abord. »"}},
+       r:{t:90,c:80,e:60},rok:{t:70,c:65,e:40}},
+      {label:"Sécurisation et évacuation",emoji:"🚁",img:"m2_p1.jpg",
+       chips:[{t:"Bus ancré ✓"},{t:"Vent : 35 km/h",w:1},{t:"32 élèves à évacuer",w:1}],
+       narrator:"Pilote héli Mounir",
+       narration:"Le bus est ancré. Les enfants sont regroupés à l'arrière pour équilibrer le poids. Le vent de 35 km/h complique l'approche aérienne. Deux options d'évacuation s'offrent à vous.",
+       analysis:null,
+       q:"Les 32 élèves doivent être évacués. Quelle méthode choisissez-vous compte tenu du vent et de la structure ?",
+       choices:[
+         {l:"A",t:"Évacuation par hélitreuillage un par un depuis le toit du bus malgré le vent.",c:false},
+         {l:"B",t:"Faire passer les enfants un par un sur une passerelle de fortune vers la rive solide.",c:false},
+         {l:"C",t:"Poser une plateforme de secours depuis la grue télescopique côté rive et évacuer par groupe de 4.",c:true},
+         {l:"D",t:"Utiliser le bateau de secours positionné sous le bus pour récupérer les enfants en cas de chute.",c:false}
+       ],
+       fb:{ok:{h:"+15 Points — Méthode optimale",t:"La plateforme de grue offre une surface stable et sécurisée. Les groupes de 4 optimisent la vitesse sans surcharger la structure.",sp:"« Grue en position. Plateforme stable. On prend 4 élèves à la fois. Calme, ordonné, rapide. »"},
+           ko:{h:"Méthode sous-optimale",t:"L'hélitreuillage par vent fort est impraticable pour des enfants. Une passerelle improvisée sans sécurisation peut céder.",sp:"« Avec ce vent, l'héli ne peut pas tenir stable. Et une passerelle sans garde-corps pour des enfants de 8 ans — impensable. »"}},
+       r:{t:70,c:65,e:40},rok:{t:60,c:50,e:20}},
+      {label:"Extraction du conducteur",emoji:"🚑",img:"m2_p2.jpg",
+       chips:[{t:"32 élèves évacués ✓",w:0},{t:"Conducteur : blessé"},{t:"Attaches pontées : 2",w:1}],
+       narrator:"Paramédic Leïla",
+       narration:"Les élèves sont en sécurité. Le conducteur est blessé à la tête et à la jambe gauche — probables fractures. Il est conscient mais ne peut pas bouger seul. Le bus est toujours en équilibre précaire.",
+       analysis:null,
+       q:"Le conducteur est blessé et le bus reste instable. Comment procédez-vous à son extraction ?",
+       choices:[
+         {l:"A",t:"Faire avancer lentement le bus en marche arrière pour le repositionner sur le pont.",c:false},
+         {l:"B",t:"Envoyer deux secouristes dans le bus avec brancard, stabiliser la colonne cervicale, extraction coordonnée.",c:true},
+         {l:"C",t:"Briser le pare-brise et extraire le conducteur par l'avant.",c:false},
+         {l:"D",t:"Attendre les renforts hospitaliers avant toute intervention sur le conducteur.",c:false}
+       ],
+       fb:{ok:{h:"+20 Points — Extraction médicale correcte",t:"Deux secouristes avec brancard rigide et stabilisation cervicale est le protocole standard pour un traumatisé crânien en espace confiné.",sp:"« Collier posé, dos sécurisé. On le sort par la porte en coordonné. Trois, deux, un... »"},
+           ko:{h:"Protocole inadapté",t:"Bouger un blessé crânien sans précautions peut provoquer des lésions médullaires irréversibles.",sp:"« Avec une possible fracture cervicale, on ne tire pas. Protocole brancard rigide obligatoire. »"}},
+       r:{t:60,c:50,e:20},rok:{t:55,c:45,e:8}},
+      {label:"Récupération du bus",emoji:"🏗",img:"m2_p3.jpg",
+       chips:[{t:"Conducteur évacué ✓",w:0},{t:"Grue : opérationnelle"},{t:"Pont : affaibli",w:1}],
+       narrator:"Chef d'équipe Karim",
+       narration:"Le conducteur est pris en charge. Il reste à récupérer le bus avant qu'il ne tombe dans la rivière et ne bloque le passage. La grue télescopique est en position.",
+       analysis:null,
+       q:"La grue doit récupérer le bus de 14 tonnes depuis un pont fragilisé. Quelle approche technique ?",
+       choices:[
+         {l:"A",t:"Attacher la grue directement au toit du bus et soulever verticalement à pleine puissance.",c:false},
+         {l:"B",t:"Deux points d'accroche sous le châssis, soulèvement progressif à 15% de puissance, déport latéral vers la rive.",c:true},
+         {l:"C",t:"Utiliser la dépanneuse 80T depuis la rive pour tracter le bus en marche arrière sur le pont.",c:false},
+         {l:"D",t:"Couper le bus en deux parties pour faciliter l'extraction.",c:false}
+       ],
+       fb:{ok:{h:"+25 Points — Technique d'extraction optimale",t:"Deux points sous châssis répartissent le poids. La montée à 15% évite les vibrations qui pourraient affaiblir davantage le pont. Le déport latéral minimise le passage sur la zone fragilisée.",sp:"« Accrochage châssis validé. Montée progressive. Le pont tient. Déport vers la rive... Bus sécurisé. »"},
+           ko:{h:"Technique inadaptée",t:"Soulever par le toit concentre les contraintes sur la carrosserie — pas conçue pour ça. Le bus peut se déformer et lâcher.",sp:"« Le toit n'est pas un point de levage structural. On reprend avec les points d'accroche châssis. »"}},
+       r:{t:55,c:45,e:8},rok:{t:15,c:12,e:5}},
+      {label:"Sécurisation du pont",emoji:"🔧",img:"m2_p4.jpg",
+       chips:[{t:"Bus récupéré ✓",w:0},{t:"Pont : dangereux",w:1},{t:"Circulation à bloquer",w:1}],
+       narrator:"Ingénieur Structures Tarek",
+       narration:"Le bus est récupéré. Le pont est sérieusement endommagé. La circulation doit être gérée et les autorités informées. Le pilier affaibli peut céder à tout moment.",
+       analysis:null,
+       q:"Le pont est endommagé et des véhicules arrivent. Quelle est votre décision finale ?",
+       choices:[
+         {l:"A",t:"Autoriser la circulation légère en attendant le rapport officiel des ingénieurs.",c:false},
+         {l:"B",t:"Fermer le pont, sécuriser les deux rives, contacter les services d'ingénierie civile, rédiger le rapport d'intervention.",c:true},
+         {l:"C",t:"Placer un agent pour filtrer la circulation et partir en laissant la décision aux autorités locales.",c:false},
+         {l:"D",t:"Mettre simplement des cônes et attendre les consignes du lendemain matin.",c:false}
+       ],
+       fb:{ok:{h:"+10 Points — Clôture irréprochable",t:"Fermer le pont est la seule décision légalement et éthiquement correcte. Contacter l'ingénierie civile et documenter l'intervention complète la procédure.",sp:"« Pont fermé aux deux extrémités. Ingénierie civile en route. Rapport complet dans 2 heures. Mission terminée. »"},
+           ko:{h:"Décision irresponsable",t:"Autoriser ou laisser circuler des véhicules sur un pont à pilier fragilisé engage votre responsabilité pénale directe.",sp:"« Ce pont peut céder d'une minute à l'autre. On ne laisse RIEN passer jusqu'à validation par ingénierie. »"}},
+       r:{t:15,c:12,e:5},rok:{t:5,c:5,e:0}}
+    ]
+  },
+  // ── MISSION 3 ──────────────────────────────────────────────
+  {
+    id:3, title:"Citerne en Feu", emoji:"🔥",
+    team:"titan", difficulty:[1,1,1],
+    desc:"Camion-citerne couché sur autoroute. Fuite de carburant active. Zone d'exclusion de 500 m. Risque d'explosion.",
+    img:"images/m3_cover.jpg",
+    vehicles:[
+      {ic:"🚒",n:"Camion mousse FMOGP"},{ic:"🚛",n:"Dépanneuse 100T"},
+      {ic:"🤿",n:"Équipe HAZMAT"},{ic:"🚁",n:"Hélico évacuation"}
+    ],
+    phases:[
+      {label:"Évaluation du risque HAZMAT",emoji:"☣️",img:"m3_cover.jpg",
+       chips:[{t:"Carburant : kérosène",w:1},{t:"Fuite active : 200 L/min",w:1},{t:"Vent : 20 km/h vers ville",w:1},{t:"Distance habitations : 800 m"}],
+       narrator:"Chef HAZMAT Bilal",
+       narration:"Un camion-citerne transportant 30 000 litres de kérosène s'est renversé sur l'A1. Fuite active de 200 L/min. Le vent souffle vers les habitations à 800 mètres. Trois voitures particulières sont immobilisées à 50 mètres.",
+       analysis:[
+         {i:"⛽",l:"Charge",v:"30 000 L kérosène",s:"cr"},{i:"💧",l:"Fuite",v:"200 L/min",s:"cr"},
+         {i:"🌬",l:"Vent",v:"Vers habitations",s:"cr"},{i:"🚗",l:"Véhicules civils",v:"3 voitures",s:"wa"},
+         {i:"🔥",l:"Risque explosion",v:"CRITIQUE",s:"cr"},{i:"📡",l:"Services alerte",v:"Pas encore",s:"wa"}
+       ],
+       q:"La citerne fuit activement du kérosène. Qu'est-ce qui doit être fait en toute première priorité ?",
+       choices:[
+         {l:"A",t:"Approcher immédiatement la dépanneuse pour redresser la citerne et arrêter la fuite.",c:false},
+         {l:"B",t:"Évacuer la zone sur 500 mètres, couper la circulation, alerter les pompiers HAZMAT et interdire toute flamme.",c:true},
+         {l:"C",t:"Pomper le kérosène restant dans un véhicule de transfert avant intervention mécanique.",c:false},
+         {l:"D",t:"Couvrir la flaque de carburant avec du sable et attendre que la fuite s'arrête naturellement.",c:false}
+       ],
+       fb:{ok:{h:"+10 Points — Priorité HAZMAT correcte",t:"Avec 30 000L de kérosène, la moindre étincelle déclenche une explosion. Évacuation et alerte HAZMAT sont absolument prioritaires avant toute intervention mécanique.",sp:"« Zone d'exclusion 500m immédiate. Moteurs coupés dans le périmètre. HAZMAT en route. On n'approche rien avant leur feu vert. »"},
+           ko:{h:"Erreur critique — Risque d'explosion",t:"Approcher de la machinerie lourde avec moteur Diesel près d'une mare de kérosène peut provoquer une explosion instantanée.",sp:"« Arrêtez tout ! Une étincelle ici et on est tous à l'hôpital. Évacuation 500m MAINTENANT. »"}},
+       r:{t:95,c:90,e:80},rok:{t:80,c:75,e:50}},
+      {label:"Neutralisation de la fuite",emoji:"⚗️",img:"m3_p1.jpg",
+       chips:[{t:"Zone évacuée ✓"},{t:"HAZMAT sur place ✓"},{t:"Fuite : 200 L/min",w:1},{t:"Risque ignition",w:1}],
+       narrator:"Technicien HAZMAT Sofiane",
+       narration:"Zone évacuée. L'équipe HAZMAT est en combinaison de protection. Il faut stopper la fuite avant de pouvoir intervenir mécaniquement. La vanne principale est accessible mais déformée par l'impact.",
+       analysis:null,
+       q:"La vanne principale est déformée. Comment stoppez-vous la fuite de kérosène en cours ?",
+       choices:[
+         {l:"A",t:"Tenter de fermer la vanne déformée manuellement avec une clé.",c:false},
+         {l:"B",t:"Injecter de la mousse extinctrice sur la flaque pour phaser le kérosène et réduire les vapeurs, puis obturer mécaniquement.",c:true},
+         {l:"C",t:"Creuser une rigole pour dévier le kérosène loin de la route.",c:false},
+         {l:"D",t:"Couper l'alimentation hydraulique du camion pour tenter de bloquer la fuite en amont.",c:false}
+       ],
+       fb:{ok:{h:"+15 Points — Protocole HAZMAT correct",t:"La mousse extinctrice réduit les vapeurs explosives et permet de travailler en sécurité. L'obturation mécanique complète l'opération.",sp:"« Mousse appliquée. Vapeurs réduites à 30%. On peut approcher pour l'obturation. Opération contrôlée. »"},
+           ko:{h:"Protocole inadapté",t:"Forcer une vanne déformée peut l'arracher complètement et aggraver drastiquement la fuite.",sp:"« La vanne est trop déformée pour une clé. Ça va l'arracher. Mousse d'abord, obturation ensuite. »"}},
+       r:{t:80,c:75,e:50},rok:{t:65,c:60,e:30}},
+      {label:"Évacuation du conducteur",emoji:"🚑",img:"m3_p2.jpg",
+       chips:[{t:"Fuite stoppée ✓"},{t:"Conducteur : choc",w:1},{t:"Vapeurs résiduelles",w:1}],
+       narrator:"Paramédic Leïla",
+       narration:"La fuite est stoppée. Le conducteur est toujours dans la cabine retournée. Il présente un choc traumatique, une possible fracture du bassin et une contusion thoracique. Vapeurs résiduelles de kérosène dans l'air.",
+       analysis:null,
+       q:"Le conducteur est dans une cabine renversée avec vapeurs résiduelles. Quelle procédure d'extraction ?",
+       choices:[
+         {l:"A",t:"Extraire rapidement sans équipement HAZMAT pour gagner du temps.",c:false},
+         {l:"B",t:"Équipe en combinaison HAZMAT, ventilation forcée de la cabine, immobilisation du bassin, extraction sur brancard coquille.",c:true},
+         {l:"C",t:"Couper le toit de la cabine à la disqueuse pour un accès rapide.",c:false},
+         {l:"D",t:"Faire sortir le conducteur par ses propres moyens en le guidant verbalement.",c:false}
+       ],
+       fb:{ok:{h:"+20 Points — Extraction HAZMAT et médicale parfaite",t:"Combinaison HAZMAT pour les vapeurs, ventilation avant entrée, brancard coquille pour fracture du bassin — protocole complet.",sp:"« Ventilation activée. On entre à deux avec le brancard coquille. Bassin immobilisé. Extraction en douceur. »"},
+           ko:{h:"Risque chimique et traumatologique",t:"Sans protection chimique dans des vapeurs de kérosène, les secouristes peuvent s'intoxiquer. Bouger une fracture du bassin sans immobilisation cause des hémorragies internes.",sp:"« Vapeurs toxiques encore présentes. On n'entre pas sans combinaison. Et ce bassin fracturé — c'est hémorragie interne si on le bouge mal. »"}},
+       r:{t:65,c:60,e:30},rok:{t:55,c:50,e:10}},
+      {label:"Redressement de la citerne",emoji:"🏗",img:"m3_p3.jpg",
+       chips:[{t:"Conducteur évacué ✓"},{t:"Vapeurs : stabilisées"},{t:"30 000 L à sécuriser",w:1}],
+       narrator:"Chef d'équipe Karim",
+       narration:"Le conducteur est pris en charge. La citerne contient encore 28 000 litres de kérosène — elle doit être sécurisée avant d'être relevée. La dépanneuse 100T est en position.",
+       analysis:null,
+       q:"La citerne de 28 000 L doit être relevée. Quelle procédure technique pour cette opération délicate ?",
+       choices:[
+         {l:"A",t:"Redresser la citerne directement avec la dépanneuse sans précautions supplémentaires.",c:false},
+         {l:"B",t:"Transférer partiellement le kérosène dans une citerne de secours, puis redresser avec deux dépanneuses synchronisées.",c:true},
+         {l:"C",t:"Vider complètement la citerne avant toute tentative de redressement.",c:false},
+         {l:"D",t:"Découper la citerne sur place pour la transporter en morceaux.",c:false}
+       ],
+       fb:{ok:{h:"+25 Points — Opération de haute précision",t:"Transférer partiellement réduit le poids et le risque de mouvement brusque. Deux dépanneuses synchronisées contrôlent le relevage de façon homogène.",sp:"« Transfert partiel : 12 000L pompés. On est à 16T. Les deux dépanneuses synchronisées. Relevage en 3... 2... 1. »"},
+           ko:{h:"Opération trop risquée",t:"Redresser 28T de liquide d'un coup avec une seule dépanneuse provoque un effet pendule qui peut faire basculer l'ensemble dans l'autre sens.",sp:"« 28T de liquide en mouvement lors du relevage, c'est un pendule. On peut se retrouver avec la citerne renversée de l'autre côté. »"}},
+       r:{t:55,c:50,e:10},rok:{t:15,c:10,e:5}},
+      {label:"Décontamination et rapport",emoji:"🧽",img:"m3_p4.jpg",
+       chips:[{t:"Citerne relevée ✓"},{t:"Kérosène au sol",w:1},{t:"Autoroute fermée",w:1}],
+       narrator:"Chef HAZMAT Bilal",
+       narration:"La citerne est relevée et sécurisée. Mais l'autoroute est souillée de kérosène sur 300 mètres. La nappe phréatique est à risque. L'autoroute est fermée depuis 4 heures.",
+       analysis:null,
+       q:"300 mètres d'autoroute sont souillés au kérosène. Quelle procédure de décontamination appliquez-vous ?",
+       choices:[
+         {l:"A",t:"Rincer à grande eau pour diluer le kérosène et rouvrir l'autoroute rapidement.",c:false},
+         {l:"B",t:"Absorbant industriel sur la nappe, collecte déchets HAZMAT, traitement sol, rapport environnemental, réouverture après validation.",c:true},
+         {l:"C",t:"Attendre l'évaporation naturelle du kérosène avant réouverture.",c:false},
+         {l:"D",t:"Brûler le kérosène au sol de façon contrôlée pour éliminer la contamination.",c:false}
+       ],
+       fb:{ok:{h:"+10 Points — Procédure environnementale correcte",t:"L'absorbant industriel capture le kérosène sans risque de contamination des eaux. Le rapport environnemental est une obligation légale.",sp:"« Absorbant déployé sur 300m. Collecte en fûts HAZMAT. Rapport environnemental transmis. Route fermée jusqu'à validation — ni une heure de moins. »"},
+           ko:{h:"Procédure non conforme",t:"Rincer dilue et fait pénétrer les hydrocarbures dans le sol et la nappe phréatique. C'est une infraction environnementale majeure.",sp:"« L'eau pousse les hydrocarbures dans le sol. Nappe phréatique contaminée — amende et responsabilité pénale. Absorbant obligatoire. »"}},
+       r:{t:15,c:10,e:5},rok:{t:5,c:3,e:0}}
+    ]
+  },
+  // ── MISSION 4 ──────────────────────────────────────────────
+  {
+    id:4, title:"Train Déraillé", emoji:"🚂",
+    team:"atlas", difficulty:[1,1,1],
+    desc:"Convoi de marchandises déraillé en vallée encaissée. 8 wagons renversés. Zone inaccessible par route.",
+    img:"images/m4_cover.jpg",
+    vehicles:[
+      {ic:"🚂",n:"Grue ferroviaire"},{ic:"🚁",n:"Hélico lourd"},
+      {ic:"🏗",n:"Grue chenillée 200T"},{ic:"🚛",n:"Convoi hors-route"}
+    ],
+    phases:[
+      {label:"Évaluation et accès",emoji:"🗺️",img:"m4_cover.jpg",
+       chips:[{t:"8 wagons déraillés",w:1},{t:"Voie bloquée : 200 m"},{t:"Accès route : impossible",w:1},{t:"Mécanicien : blessé",w:1}],
+       narrator:"Directeur opérations Yacine",
+       narration:"Le convoi 4712 a déraillé dans la gorge de la Vallée Noire. Huit wagons de minerai de fer renversés bloquent 200 mètres de voie. Le mécanicien est blessé dans la locomotive. Accès par route impossible — la piste s'arrête à 3 km.",
+       analysis:[
+         {i:"🚂",l:"Wagons",v:"8 renversés",s:"cr"},{i:"⚖",l:"Charge totale",v:"640 tonnes",s:"cr"},
+         {i:"🗺️",l:"Accès route",v:"Impossible",s:"cr"},{i:"👤",l:"Mécanicien",v:"Blessé",s:"wa"},
+         {i:"📡",l:"Signalisation",v:"Voie non coupée",s:"cr"},{i:"🏔",l:"Terrain",v:"Gorge encaissée",s:"wa"}
+       ],
+       q:"La zone est inaccessible par route et la voie ferrée est bloquée. Quelle est votre première action logistique ?",
+       choices:[
+         {l:"A",t:"Attendre l'ouverture d'une piste d'accès par les services forestiers.",c:false},
+         {l:"B",t:"Couper les signaux ferroviaires, acheminer le mécanicien par hélico, déployer la grue ferroviaire depuis la voie non endommagée.",c:true},
+         {l:"C",t:"Déployer la grue chenillée depuis la colline en descendant sur les wagons.",c:false},
+         {l:"D",t:"Déblayer les wagons manuellement en attendant du matériel lourd.",c:false}
+       ],
+       fb:{ok:{h:"+10 Points — Logistique opérationnelle correcte",t:"Couper les signaux empêche un second train d'arriver. L'hélitreuillage du blessé est prioritaire. La grue ferroviaire sur voie non endommagée est la seule solution rapide.",sp:"« Signaux coupés sur 40 km. Héli en route pour le mécanicien. Grue ferroviaire mobilisée depuis le nœud de Vallée Sud. »"},
+           ko:{h:"Logistique inadaptée",t:"Sans couper les signaux, un second train peut arriver. Sans accès pour la grue, aucune extraction possible.",sp:"« Premier point : signaux ferroviaires coupés MAINTENANT. Un convoi qui arrive sur ce déraillement — catastrophe assurée. »"}},
+       r:{t:90,c:85,e:55},rok:{t:75,c:70,e:35}},
+      {label:"Secours au mécanicien",emoji:"🚑",img:"m4_p1.jpg",
+       chips:[{t:"Signaux coupés ✓"},{t:"Héli en approche"},{t:"Mécanicien : cabine écrasée",w:1}],
+       narrator:"Pilote héli Mounir",
+       narration:"L'hélicoptère est en position de survol. La locomotive est partiellement écrasée — le mécanicien est coincé par le tableau de bord. La cabine est inclinée à 40°. Il faut coordonner hélitreuillage et découpe.",
+       analysis:null,
+       q:"Le mécanicien est coincé dans une cabine écrasée et inclinée. Comment coordinationnez-vous son extraction ?",
+       choices:[
+         {l:"A",t:"Hélitreuillage direct sans préparation, le mécanicien se tient au câble.",c:false},
+         {l:"B",t:"Équipe à terre découpe le tableau de bord, immobilise le blessé sur brancard, hélitreuillage coordonné à la montée.",c:true},
+         {l:"C",t:"Faire descendre la cabine entière par câble vers une zone dégagée.",c:false},
+         {l:"D",t:"Attendre la grue ferroviaire pour stabiliser la locomotive avant toute extraction.",c:false}
+       ],
+       fb:{ok:{h:"+15 Points — Coordination héli-sol parfaite",t:"Découpe préalable libère le blessé sans le mobiliser brutalement. Le brancard et le hélitreuillage coordonné est le protocole standard pour extraction aérienne d'un traumatisé.",sp:"« Sol à Héli : découpe terminée. Blessé sur brancard. À votre signal pour le treuillage. — Héli : signal donné. Montée douce. »"},
+           ko:{h:"Coordination insuffisante",t:"Sans découpe préalable, le mécanicien reste coincé et un treuillage forcé peut aggraver ses blessures.",sp:"« Impossible de treuiller un homme coincé dans un tableau de bord. On découpe d'abord, on treuille ensuite. »"}},
+       r:{t:75,c:70,e:35},rok:{t:65,c:60,e:15}},
+      {label:"Stabilisation des wagons",emoji:"⚓",img:"m4_p2.jpg",
+       chips:[{t:"Mécanicien évacué ✓"},{t:"Grue ferroviaire arrivée"},{t:"8 wagons : instables",w:1}],
+       narrator:"Chef d'équipe Karim",
+       narration:"La grue ferroviaire est arrivée par la section non endommagée de la voie. Les 8 wagons de minerai sont en désordre — certains chevauchent les autres. Il faut les stabiliser avant de commencer le relevage.",
+       analysis:null,
+       q:"Les 8 wagons de minerai sont instables et entremêlés. Quelle procédure de stabilisation avant relevage ?",
+       choices:[
+         {l:"A",t:"Commencer le relevage du premier wagon immédiatement pour libérer la voie progressivement.",c:false},
+         {l:"B",t:"Ancrer chaque wagon individuellement avec câbles latéraux, cartographier l'ordre de relevage de l'extérieur vers le centre.",c:true},
+         {l:"C",t:"Vidanger le minerai des wagons renversés pour réduire le poids avant stabilisation.",c:false},
+         {l:"D",t:"Utiliser des vérins pneumatiques sous chaque wagon simultanément.",c:false}
+       ],
+       fb:{ok:{h:"+20 Points — Planification méthodique",t:"Ancrage individuel empêche les glissements en chaîne. L'ordre extérieur vers centre évite l'effet domino lors du relevage.",sp:"« Wagons 1 et 8 ancrés. Cartographie terminée. On commence par les extrémités. Relevage dans l'ordre — aucune improvisation. »"},
+           ko:{h:"Risque d'effet domino",t:"Relever un wagon sans stabiliser les adjacents peut provoquer un mouvement en chaîne de 640 tonnes.",sp:"« Ces wagons sont interdépendants. En relever un sans ancrer les autres — effet domino garanti. 640 tonnes de minerai en mouvement. »"}},
+       r:{t:65,c:60,e:15},rok:{t:45,c:40,e:10}},
+      {label:"Relevage de la voie",emoji:"🔧",img:"m4_p3.jpg",
+       chips:[{t:"Wagons ancrés ✓"},{t:"Ordre de relevage établi"},{t:"Grue : 200T disponible",w:0}],
+       narrator:"Ingénieur ferroviaire Tarek",
+       narration:"Wagons stabilisés et ancrés. La grue ferroviaire est synchronisée avec la grue chenillée arrivée par le flanc de la colline. Le relevage coordonné peut commencer. La voie est à reconstruire sur 40 mètres.",
+       analysis:null,
+       q:"Deux grues doivent relever les 8 wagons en coordination. Quelle stratégie de relevage adoptez-vous ?",
+       choices:[
+         {l:"A",t:"Relever tous les wagons simultanément avec les deux grues pour gagner du temps.",c:false},
+         {l:"B",t:"Relever par paires synchros depuis les extrémités vers le centre, repositionner sur la voie avant de passer au suivant.",c:true},
+         {l:"C",t:"Grue ferroviaire relève les wagons, grue chenillée les déplace latéralement.",c:false},
+         {l:"D",t:"Couper les wagons disloqués et les évacuer hors de la zone avant relevage des intacts.",c:false}
+       ],
+       fb:{ok:{h:"+25 Points — Stratégie de relevage optimale",t:"Par paires depuis les extrémités, chaque wagon replacé sur voie libère de l'espace et réduit les interférences pour le suivant. La synchronisation des deux grues garantit un levage homogène.",sp:"« Wagons 1 et 8 : montée synchronisée. Repositionnement sur rail. Parfait. On passe aux wagons 2 et 7. Méthodique. »"},
+           ko:{h:"Stratégie inadaptée",t:"Relever simultanément tous les wagons dépasse la capacité des grues et crée des conflits de câbles.",sp:"« On ne peut pas tout soulever en même temps. Les câbles se croisent, les grues se gênent. Par paires, depuis les extrémités. »"}},
+       r:{t:45,c:40,e:10},rok:{t:15,c:10,e:5}},
+      {label:"Remise en service",emoji:"🚦",img:"m4_p4.jpg",
+       chips:[{t:"8 wagons relevés ✓"},{t:"Voie : endommagée sur 40m",w:1},{t:"Trafic en attente : 6h"},{t:"Rapport SNCF requis"}],
+       narrator:"Directeur opérations Yacine",
+       narration:"Les wagons sont relevés. La voie est endommagée sur 40 mètres — rails déformés, traverses brisées. Deux convois de voyageurs attendent depuis 6 heures. La pression pour rouvrir est forte.",
+       analysis:null,
+       q:"La voie est endommagée et la pression pour rouvrir la ligne est forte. Quelle est votre décision finale ?",
+       choices:[
+         {l:"A",t:"Autoriser la circulation à vitesse réduite de 20 km/h en attendant les réparations.",c:false},
+         {l:"B",t:"Inspecter la voie sur 200m, réparer les 40m endommagés avec équipe rail, tester à vide avant réouverture officielle.",c:true},
+         {l:"C",t:"Dévier les convois attendus par une ligne parallèle et rouvrir dès que possible sans inspection complète.",c:false},
+         {l:"D",t:"Rouvrir immédiatement — les wagons sont dégagés, la voie est libre.",c:false}
+       ],
+       fb:{ok:{h:"+10 Points — Procédure ferroviaire correcte",t:"Aucune réouverture sans inspection complète et test à vide. La sécurité ferroviaire exige cette procédure même sous pression commerciale.",sp:"« Inspection 200m terminée. Réparation des 40m validée par ingénierie. Test à vide concluant. Ligne rouverte avec rapport complet. »"},
+           ko:{h:"Faute professionnelle grave",t:"Rouvrir une voie non inspectée après déraillement est une faute professionnelle grave — risque immédiat pour les passagers.",sp:"« On ne rouvre JAMAIS une voie après déraillement sans inspection et test à vide. C'est non-négociable. »"}},
+       r:{t:15,c:10,e:5},rok:{t:5,c:3,e:0}}
+    ]
+  },
+  // ── MISSION 5 ──────────────────────────────────────────────
+  {
+    id:5, title:"Grue Portuaire", emoji:"🏗",
+    team:"titan", difficulty:[1,1,1],
+    desc:"Grue géante de 400T tombée sur le quai. Port entier bloqué. Démolition partielle en cours.",
+    img:"images/m5_cover.jpg",
+    vehicles:[
+      {ic:"🚢",n:"Barge grue 500T"},{ic:"🏗",n:"Grue chenillée 300T"},
+      {ic:"🚛",n:"Convoi exceptionnel"},{ic:"🤿",n:"Plongeurs structure"}
+    ],
+    phases:[
+      {label:"Évaluation structurelle",emoji:"🔍",img:"m5_cover.jpg",
+       chips:[{t:"Grue : 400 tonnes",w:1},{t:"Quai : fissuré",w:1},{t:"5 navires bloqués"},{t:"Travailleurs : évacués ✓"}],
+       narrator:"Ingénieur portuaire Ibrahim",
+       narration:"La grue portuaire de 400 tonnes a basculé lors d'une tempête. Elle s'appuie sur la structure du quai — des fissures s'étendent. Cinq navires sont bloqués. Les 12 travailleurs ont été évacués. La barge-grue 500T est votre outil principal.",
+       analysis:[
+         {i:"⚖",l:"Poids grue",v:"400 tonnes",s:"cr"},{i:"🏗",l:"Quai",v:"Fissuré",s:"cr"},
+         {i:"🌊",l:"Marée",v:"Montante dans 3h",s:"wa"},{i:"🚢",l:"Navires",v:"5 bloqués",s:"wa"},
+         {i:"💶",l:"Coût/heure",v:"280 000€",s:"wa"},{i:"🌬",l:"Vent mer",v:"50 km/h",s:"wa"}
+       ],
+       q:"La grue s'appuie sur un quai fissuré. Quelle est votre évaluation préalable obligatoire avant toute intervention ?",
+       choices:[
+         {l:"A",t:"Commencer immédiatement le relevage avec la barge-grue pour libérer le quai.",c:false},
+         {l:"B",t:"Envoyer les plongeurs inspecter la structure sous-marine du quai et cartographier les fissures avant tout mouvement.",c:true},
+         {l:"C",t:"Attacher des câbles de stabilisation sur la grue tombée et attendre la marée basse.",c:false},
+         {l:"D",t:"Démolir la partie du quai sous la grue pour libérer l'emprise.",c:false}
+       ],
+       fb:{ok:{h:"+10 Points — Évaluation préalable indispensable",t:"Les dommages sous-marins peuvent être bien pires qu'en surface. Une intervention aveugle sur un quai structurellement compromis peut provoquer l'effondrement total.",sp:"« Les plongeurs descendent. On évalue la structure en profondeur avant de soulever 400 tonnes sur une plateforme peut-être compromise. »"},
+           ko:{h:"Intervention aveugle",t:"Soulever 400 tonnes sur un quai structurellement inconnu peut provoquer l'effondrement complet de la zone portuaire.",sp:"« On ne bouge rien. Les fissures en surface signifient peut-être une rupture sous-marine. Plongeurs d'abord. »"}},
+       r:{t:88,c:80,e:45},rok:{t:72,c:65,e:30}},
+      {label:"Plan de relevage",emoji:"📐",img:"m5_p1.jpg",
+       chips:[{t:"Structure : inspectée ✓"},{t:"Fissures : modérées"},{t:"Marée : dans 2h",w:1},{t:"Barge : en position"}],
+       narrator:"Chef d'équipe Karim",
+       narration:"L'inspection sous-marine révèle des fissures modérées — le quai peut supporter une charge maximale de 200T supplémentaires. La grue doit être déplacée latéralement de 15 mètres avant d'être relevée. La marée monte dans 2 heures.",
+       analysis:null,
+       q:"La grue doit être déplacée latéralement avant relevage. Comment planifiez-vous cette manœuvre complexe ?",
+       choices:[
+         {l:"A",t:"Soulever la grue directement avec la barge depuis sa position actuelle.",c:false},
+         {l:"B",t:"Découper la grue en trois sections et transporter séparément.",c:false},
+         {l:"C",t:"Barge-grue soulève à 30% du poids pour décoller, glissement latéral sur flotteurs pneumatiques, repositionnement sur zone solide puis relevage complet.",c:true},
+         {l:"D",t:"Attendre la pleine marée pour profiter de la flottabilité et faciliter le déplacement.",c:false}
+       ],
+       fb:{ok:{h:"+15 Points — Planification ingénieuse",t:"Soulever à 30% pour décoller sans surcharger le quai fissuré, puis utiliser des flotteurs pour glisser latéralement — technique maritime avancée.",sp:"« 30% de charge sur barge. Flotteurs pneumatiques gonflés. Glissement latéral à 0,2 nœuds. Repositionnement sur zone solide. Parfait. »"},
+           ko:{h:"Plan technique insuffisant",t:"Soulever 400T directement sur zone fissurée surcharge le quai au-delà de sa capacité résiduelle.",sp:"« 200T max sur ce quai selon l'inspection. On ne peut pas soulever 400T d'un coup ici. Déplacement latéral d'abord. »"}},
+       r:{t:72,c:65,e:30},rok:{t:55,c:48,e:18}},
+      {label:"Opération de relevage",emoji:"⛓",img:"m5_p2.jpg",
+       chips:[{t:"Grue repositionnée ✓"},{t:"Barge : en position solide"},{t:"Marée : dans 1h",w:1},{t:"Vent : 50 km/h",w:1}],
+       narrator:"Capitaine barge Omar",
+       narration:"La grue est repositionnée sur zone solide. La barge-grue 500T est en position. Mais le vent de 50 km/h crée un balancement de la barge. Le relevage d'une pièce de 400T avec instabilité est extrêmement risqué.",
+       analysis:null,
+       q:"Le vent de 50 km/h fait balancer la barge. Comment sécurisez-vous l'opération de relevage ?",
+       choices:[
+         {l:"A",t:"Attendre que le vent tombe à 20 km/h avant de commencer — reporter à demain si nécessaire.",c:false},
+         {l:"B",t:"Quatre ancres dynamiques pour la barge, balancement réduit à 0,5°, commencer le relevage en fenêtre météo de 20 minutes.",c:true},
+         {l:"C",t:"Utiliser la grue chenillée depuis le quai en renfort sans stabiliser la barge.",c:false},
+         {l:"D",t:"Lever à pleine puissance rapidement pour minimiser le temps d'exposition au vent.",c:false}
+       ],
+       fb:{ok:{h:"+20 Points — Gestion meteorologique experte",t:"4 ancres dynamiques annulent le dévers. La fenêtre météo de 20 minutes suffit pour le levage stabilisé. Technique de précision maritime.",sp:"« Ancres dynamiques actives. Balancement à 0,3°. Fenêtre météo ouverte. Montée progressive — 400T dans les airs. Stable. »"},
+           ko:{h:"Risque météo sous-estimé",t:"Un balancement de barge pendant le levage de 400T peut créer un mouvement pendulaire incontrôlable.",sp:"« Avec 50 km/h et une barge non stabilisée, 400T en l'air deviennent un pendule destructeur. Ancres dynamiques obligatoires. »"}},
+       r:{t:55,c:48,e:18},rok:{t:30,c:25,e:10}},
+      {label:"Remise en place",emoji:"🎯",img:"m5_p3.jpg",
+       chips:[{t:"Grue en l'air ✓"},{t:"Poids : 400T"},{t:"Cible : fondations grue",w:1},{t:"Précision requise : ±5 cm"}],
+       narrator:"Chef d'équipe Karim",
+       narration:"La grue est soulevée. Elle doit être reposée exactement sur ses fondations — tolérance de 5 centimètres. Le moindre décalage endommagera les fixations et rendra la grue inutilisable.",
+       analysis:null,
+       q:"La grue est soulevée et doit être repositionnée avec ±5 cm de précision. Quelle technique de guidage ?",
+       choices:[
+         {l:"A",t:"Guidage visuel depuis le quai par le chef d'équipe avec radio.",c:false},
+         {l:"B",t:"Système GPS différentiel centimétrique sur la grue, guidage par écran en cabine, approche à 0,5 cm/s.",c:true},
+         {l:"C",t:"Lâcher la grue depuis 1 mètre de hauteur pour un repositionnement gravitaire naturel.",c:false},
+         {l:"D",t:"Deux opérateurs au sol guident avec des barres d'orientation manuelles.",c:false}
+       ],
+       fb:{ok:{h:"+25 Points — Précision technologique maximale",t:"GPS différentiel centimétrique atteint ±2 cm de précision. La vitesse de descente de 0,5 cm/s élimine tout impact. Technique de pointe.",sp:"« GPS différentiel actif. Position à ±1,8 cm. Descente à 0,5 cm/s. Contact. Bolts alignés. Fixation validée. »"},
+           ko:{h:"Précision insuffisante",t:"Le guidage visuel ou manuel ne peut pas garantir ±5 cm pour 400T. Un décalage endommage les fondations.",sp:"« ±5 cm pour 400T — c'est de la chirurgie industrielle. Il nous faut le GPS différentiel centimétrique, pas des yeux. »"}},
+       r:{t:30,c:25,e:10},rok:{t:8,c:5,e:3}},
+      {label:"Validation et réouverture",emoji:"✅",img:"m5_p4.jpg",
+       chips:[{t:"Grue repositionnée ✓"},{t:"Quai : à inspecter",w:1},{t:"5 navires en attente"},{t:"Rapport port requis"}],
+       narrator:"Directeur du port Rachid",
+       narration:"La grue est en place. Les armateurs des 5 navires exigent une réouverture immédiate — chaque heure coûte 280 000€. La direction du port presse pour rouvrir. Mais le quai nécessite inspection.",
+       analysis:null,
+       q:"La pression économique est forte pour rouvrir le port immédiatement. Quelle est votre décision finale ?",
+       choices:[
+         {l:"A",t:"Autoriser les 5 navires à manœuvrer immédiatement pour limiter les pertes financières.",c:false},
+         {l:"B",t:"Inspection complète du quai, validation structurelle par ingénieur certifié, test de charge progressif, réouverture par phases.",c:true},
+         {l:"C",t:"Ouvrir aux navires légers en attendant l'inspection des zones lourdes.",c:false},
+         {l:"D",t:"Signer la réouverture sous réserve d'inspection dans les 48h.",c:false}
+       ],
+       fb:{ok:{h:"+10 Points — Intégrité professionnelle",t:"Aucune pression financière ne justifie de rouvrir un quai sans validation structurelle. La réouverture par phases limite les risques tout en reprenant l'activité progressivement.",sp:"« Inspection : 4 heures. Validation ingénieur : 2 heures. Réouverture par phases : zones A et B d'abord. Port en service partiel dans 6 heures. »"},
+           ko:{h:"Décision irresponsable",t:"Un quai structurellement non validé sous un navire de 50 000T peut s'effondrer. Responsabilité pénale directe.",sp:"« Chaque heure coûte 280 000€. Un effondrement de quai coûte des vies et des milliards. Inspection d'abord, toujours. »"}},
+       r:{t:8,c:5,e:3},rok:{t:2,c:2,e:0}}
+    ]
+  },
+  // ── MISSION 6 ──────────────────────────────────────────────
+  {
+    id:6, title:"Avalanche", emoji:"❄️",
+    team:"atlas", difficulty:[1,1,1],
+    desc:"Convoi de 4 camions enseveli sous avalanche en haute montagne. −20°C. Contre la montre.",
+    img:"images/m6_cover.jpg",
+    vehicles:[
+      {ic:"🚁",n:"Héli secours alpin"},{ic:"🐕",n:"Équipe K9 avalanche"},
+      {ic:"🚛",n:"Chasse-neige articulé"},{ic:"🏔",n:"Équipe alpiniste PGHM"}
+    ],
+    phases:[
+      {label:"Alerte et localisation",emoji:"❄️",img:"m6_cover.jpg",
+       chips:[{t:"Température : −20°C",w:1},{t:"4 camions ensevelis",w:1},{t:"Visibilité : 10 m",w:1},{t:"2ème avalanche : risque élevé",w:1}],
+       narrator:"Chef PGHM Mehdi",
+       narration:"Alerte avalanche reçue à 14h32. Quatre camions d'un convoi humanitaire sont ensevelis sous 3 mètres de neige sur la RD902 en altitude 2400m. Température −20°C. Visibilité quasi nulle. Risque de seconde avalanche détecté.",
+       analysis:[
+         {i:"🌡️",l:"Température",v:"−20°C",s:"cr"},{i:"📏",l:"Profondeur neige",v:"3 mètres",s:"cr"},
+         {i:"👥",l:"Personnes",v:"8 chauffeurs",s:"cr"},{i:"⏱",l:"Survie en neige",v:"15 min sans air",s:"cr"},
+         {i:"🏔",l:"Risque 2e aval.",v:"ÉLEVÉ",s:"cr"},{i:"🌫️",l:"Visibilité",v:"10 mètres",s:"wa"}
+       ],
+       q:"Risque de seconde avalanche élevé, 8 personnes ensevelies. Quelle est votre première décision critique ?",
+       choices:[
+         {l:"A",t:"Envoyer immédiatement toute l'équipe creuser manuellement pour maximiser les chances de survie.",c:false},
+         {l:"B",t:"Évaluer l'instabilité du couloir avec capteurs sismiques, positionner une équipe extraction + une équipe alerte secondaire.",c:true},
+         {l:"C",t:"Déclencher préventivement la deuxième avalanche pour éliminer le risque avant intervention.",c:false},
+         {l:"D",t:"Attendre les renforts héliportés avant toute intervention au sol.",c:false}
+       ],
+       fb:{ok:{h:"+10 Points — Gestion du risque double",t:"Évaluer l'instabilité protège l'équipe de secours. Diviser en groupe extraction / groupe alerte permet d'agir sans exposer tous les secouristes.",sp:"« Capteurs sismiques en place. Groupe A extraction, groupe B surveillance du couloir. Si les capteurs bougent, Groupe A se retire immédiatement. »"},
+           ko:{h:"Risque équipe de secours",t:"Envoyer toute l'équipe sans évaluer le risque de seconde avalanche peut ensevelir les secouristes eux-mêmes.",sp:"« Une seconde avalanche sur mes équipes — et on double les victimes. Évaluation d'abord, extraction ensuite. »"}},
+       r:{t:92,c:88,e:85},rok:{t:78,c:72,e:60}},
+      {label:"Localisation des victimes",emoji:"🐕",img:"m6_p1.jpg",
+       chips:[{t:"Capteurs : stables ✓"},{t:"Chiens K9 déployés"},{t:"DVA actifs : 6/8",w:1},{t:"Temps écoulé : 8 min",w:1}],
+       narrator:"Guide K9 Nadia",
+       narration:"Risque secondaire stabilisé. Les chiens K9 sont déployés. Six des huit chauffeurs portent des DVA (détecteurs de victimes avalanche) actifs. Les deux autres ont des téléphones qui ont émis un dernier signal GPS.",
+       analysis:null,
+       q:"6 victimes ont des DVA actifs, 2 ont un dernier signal GPS. Comment organisez-vous la recherche pour maximiser les survies ?",
+       choices:[
+         {l:"A",t:"Concentrer toutes les ressources sur les 6 victimes DVA car leur localisation est précise.",c:false},
+         {l:"B",t:"Diviser en 3 équipes : 2 équipes DVA simultanées + 1 équipe GPS, extraction dès localisation de chaque victime.",c:true},
+         {l:"C",t:"Creuser une tranchée linéaire sur l'axe de la route pour trouver tous les camions.",c:false},
+         {l:"D",t:"Utiliser uniquement les chiens K9 sans DVA pour une recherche olfactive complète.",c:false}
+       ],
+       fb:{ok:{h:"+15 Points — Organisation de recherche optimale",t:"Trois équipes simultanées maximisent la surface couverte. L'extraction immédiate dès localisation gagne les minutes vitales.",sp:"« Équipes A et B sur secteurs DVA. Équipe C sur coordonnées GPS. Extraction immédiate dès contact — pas d'attente. »"},
+           ko:{h:"Recherche sous-optimale",t:"Ignorer les 2 victimes sans DVA les condamne. Une seule tranchée linéaire est trop lente pour 8 victimes.",sp:"« Les 2 sans DVA ont autant besoin de nous. On couvre tous les secteurs simultanément. Chaque minute compte. »"}},
+       r:{t:78,c:72,e:60},rok:{t:62,c:55,e:38}},
+      {label:"Extraction sous neige",emoji:"⛏",img:"m6_p2.jpg",
+       chips:[{t:"5 victimes localisées ✓"},{t:"3 victimes : recherche active"},{t:"T° : −20°C",w:1},{t:"Hypothermie : risque",w:1}],
+       narrator:"Médecin urgentiste Dr. Amina",
+       narration:"Cinq victimes localisées, trois encore en cours de recherche. Les premières localisées présentent des signes d'hypothermie sévère. Il faut creuser et les extraire sans aggraver leur état.",
+       analysis:null,
+       q:"Les victimes sous neige présentent une hypothermie sévère. Quelle procédure d'extraction et de prise en charge ?",
+       choices:[
+         {l:"A",t:"Extraire rapidement et frictionner pour réchauffer activement sur place.",c:false},
+         {l:"B",t:"Creuser un tunnel d'accès, ne pas mobiliser brusquement, enveloppe isotherme, couverture de survie, hélitreuillage vers hôpital.",c:true},
+         {l:"C",t:"Mettre les victimes debout et les faire marcher pour activer la circulation.",c:false},
+         {l:"D",t:"Injecter du sérum chaud avant extraction et attendre la stabilisation sur place.",c:false}
+       ],
+       fb:{ok:{h:"+20 Points — Protocole hypothermie sévère correct",t:"Ne pas mobiliser brusquement évite l'arrêt cardiaque réflexe. L'enveloppe isotherme maintient la température. Seul l'hôpital peut réchauffer correctement une hypothermie sévère.",sp:"« Tunnel d'accès sans secouer. Enveloppe isotherme directement sur place. Transport héli vers centre de réanimation — le réchauffement actif se fait là-bas. »"},
+           ko:{h:"Protocole dangereux",t:"Réchauffement brutal ou mobilisation brusque d'un hypotherme sévère peut provoquer un arrêt cardiaque sur fibrillation.",sp:"« Réchauffage actif ou mobilisation brusque sur un hypotherme à −5°C central = arrêt cardiaque possible. Enveloppe isotherme, transport doux, hôpital. »"}},
+       r:{t:62,c:55,e:38},rok:{t:45,c:38,e:15}},
+      {label:"Désenclavement des camions",emoji:"🚛",img:"m6_p3.jpg",
+       chips:[{t:"8 victimes extraites ✓"},{t:"4 camions ensevelis"},{t:"Chasse-neige : opérationnel"},{t:"Route : fermée",w:1}],
+       narrator:"Chef d'équipe Karim",
+       narration:"Les 8 chauffeurs sont extraits — 6 hospitalisés, 2 blessés légers. Les 4 camions sont sous 3 mètres de neige. Ils transportent du matériel humanitaire nécessaire d'urgence. Le chasse-neige articulé vient d'arriver.",
+       analysis:null,
+       q:"4 camions sont sous 3m de neige et contiennent du matériel humanitaire urgent. Comment procédez-vous ?",
+       choices:[
+         {l:"A",t:"Chasse-neige en mode attaque directe sur les véhicules pour dégager rapidement.",c:false},
+         {l:"B",t:"Dégagement périphérique en spirale depuis l'extérieur, localisation précise des véhicules, extraction un par un avec vérification intégrité.",c:true},
+         {l:"C",t:"Dynamitage contrôlé de la neige compactée pour un dégagement rapide.",c:false},
+         {l:"D",t:"Attendre le dégel printanier pour récupérer les camions et leur cargaison.",c:false}
+       ],
+       fb:{ok:{h:"+25 Points — Technique de désenclavement professionnelle",t:"Le dégagement en spirale protège les véhicules de la lame du chasse-neige. La vérification d'intégrité garantit que le matériel humanitaire est utilisable.",sp:"« Spirale périphérique. On localise le premier camion. Extraction douce. Intégrité carrosserie : OK. Cargaison intact. On passe au suivant. »"},
+           ko:{h:"Dégagement destructeur",t:"Un chasse-neige en attaque directe peut perforer les parois des camions et détruire la cargaison humanitaire.",sp:"« La lame du chasse-neige à pleine puissance sur un camion métallique sous la neige — on découpe le camion. Approche spirale obligatoire. »"}},
+       r:{t:45,c:38,e:15},rok:{t:15,c:10,e:5}},
+      {label:"Réouverture de la route",emoji:"🛣️",img:"m6_p4.jpg",
+       chips:[{t:"4 camions récupérés ✓"},{t:"Route : 800m à dégager"},{t:"Risque avalanche : résiduel",w:1},{t:"Convois bloqués : 12"}],
+       narrator:"Chef PGHM Mehdi",
+       narration:"Les camions sont récupérés. La route doit être rouverte sur 800 mètres. Douze convois sont bloqués depuis 6 heures. Le risque d'avalanche résiduel est détecté sur le flanc Nord.",
+       analysis:null,
+       q:"800 mètres de route à dégager avec risque d'avalanche résiduel. Comment gérez-vous la réouverture ?",
+       choices:[
+         {l:"A",t:"Dégager immédiatement les 800m et rouvrir pour les convois bloqués sans délai.",c:false},
+         {l:"B",t:"Dégagement par tranches de 200m avec validation sécurité entre chaque tranche, convois guidés un par un sous surveillance continue.",c:true},
+         {l:"C",t:"Attendre 48h pour stabilisation totale du risque avant tout dégagement.",c:false},
+         {l:"D",t:"Dégager une voie en sens unique et laisser passer tous les convois rapidement.",c:false}
+       ],
+       fb:{ok:{h:"+10 Points — Réouverture progressive et sécurisée",t:"Le dégagement par tranches avec validation garantit qu'aucun convoi ne se retrouve sous une zone instable. Le guidage individuel permet une réaction immédiate.",sp:"« Tranche 1 : 200m dégagés. Validation sécurité : OK. Premier convoi guidé. Tranche 2 en cours. Réouverture totale dans 3 heures — sécurisée. »"},
+           ko:{h:"Réouverture précipitée",t:"Un risque avalanche résiduel sur 800m en une fois expose les 12 convois simultanément. Une avalanche sur colonne de camions = catastrophe.",sp:"« Risque résiduel détecté sur le flanc Nord. On ne met pas 12 convois sous ce flanc en même temps. Par tranches, toujours. »"}},
+       r:{t:15,c:10,e:5},rok:{t:5,c:3,e:0}}
+    ]
+  }
+];
+
+// ================================================================
+// IMAGES À FOURNIR — référence
+// ================================================================
+// Mission 1 : images/m1_cover.jpg, m1_p1.jpg, m1_p2.jpg, m1_p3.jpg, m1_p4.jpg
+// Mission 2 : images/m2_cover.jpg, m2_p1.jpg, m2_p2.jpg, m2_p3.jpg, m2_p4.jpg
+// Mission 3 : images/m3_cover.jpg, m3_p1.jpg, m3_p2.jpg, m3_p3.jpg, m3_p4.jpg
+// Mission 4 : images/m4_cover.jpg, m4_p1.jpg, m4_p2.jpg, m4_p3.jpg, m4_p4.jpg
+// Mission 5 : images/m5_cover.jpg, m5_p1.jpg, m5_p2.jpg, m5_p3.jpg, m5_p4.jpg
+// Mission 6 : images/m6_cover.jpg, m6_p1.jpg, m6_p2.jpg, m6_p3.jpg, m6_p4.jpg
+// Perso    : images/rachid.jpg
+
+// ================================================================
+// STATE
+// ================================================================
+let G = { missionId:1, team:null, phase:0, score:0, correct:0, answered:false, timerInterval:null, timerSec:30 };
+
+// ================================================================
+// LEADERBOARD (localStorage)
+// ================================================================
+function getScores(){ try{ return JSON.parse(localStorage.getItem('depExScores')||'[]'); }catch(e){return[];} }
+function saveScore(name,team,missionId,score,correct){
+  const scores = getScores();
+  scores.push({name,team,missionId,score,correct,date:new Date().toLocaleDateString('fr-FR')});
+  scores.sort((a,b)=>b.score-a.score);
+  try{ localStorage.setItem('depExScores', JSON.stringify(scores.slice(0,20))); }catch(e){}
+  renderLeaderboard();
+}
+function savePseudo(){
+  try{ localStorage.setItem('depExPseudo', document.getElementById('pseudo-input').value); }catch(e){}
+}
+function getPseudo(){
+  try{ return localStorage.getItem('depExPseudo')||''; }catch(e){return '';}
+}
+function renderLeaderboard(){
+  const scores = getScores();
+  const myName = getPseudo();
+  const lb = document.getElementById('lb-list');
+  if(!lb) return;
+  if(!scores.length){ lb.innerHTML='<div class="lb-empty">Aucun score enregistré.<br>Terminez une mission pour apparaître !</div>'; return; }
+  const posClass = ['g','s','b'];
+  lb.innerHTML = scores.slice(0,15).map((s,i)=>`
+    <div class="lb-row ${i<3?'top'+(i+1):''} ${s.name===myName?'me':''}">
+      <div class="lb-pos ${i<3?posClass[i]:''}">${i+1}</div>
+      <div><div class="lb-name">${s.name||'Anonyme'}</div><div class="lb-team">${s.team==='titan'?'🟡 Titan Recovery':'🔵 Atlas Heavy Rescue'} · Mission ${s.missionId} · ${s.date}</div></div>
+      <div style="text-align:right"><div class="lb-pts">${s.score}</div><div class="lb-missions">${s.correct}/5 décisions</div></div>
+    </div>`).join('');
+}
+
+// ================================================================
+// NAV / MODAL
+// ================================================================
+function goMenu(){ stopTimer(); showScreen('menu'); buildMissionGrid(); }
+function showScreen(n){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById('screen-'+n).classList.add('active'); }
+function toggleDD(id){ const el=document.getElementById(id); const was=el.classList.contains('open'); document.querySelectorAll('.nav-dropdown').forEach(d=>d.classList.remove('open')); if(!was)el.classList.add('open'); }
+document.addEventListener('click',e=>{ document.querySelectorAll('.nav-dropdown').forEach(d=>{ if(!d.contains(e.target))d.classList.remove('open'); }); });
+function openModal(id){ document.querySelectorAll('.nav-dropdown').forEach(d=>d.classList.remove('open')); document.getElementById(id).classList.add('active'); if(id==='mClassement'){document.getElementById('pseudo-input').value=getPseudo(); renderLeaderboard();} }
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+function closeOut(e,id){ if(e.target===document.getElementById(id))closeModal(id); }
+
+// ================================================================
+// BUILD MISSION GRID
+// ================================================================
+function buildMissionGrid(){
+  const grid = document.getElementById('mission-grid');
+  const scores = getScores();
+  grid.innerHTML = MISSIONS.map((m,i)=>{
+    const best = scores.filter(s=>s.missionId===m.id).sort((a,b)=>b.score-a.score)[0];
+    const locked = i>0; // all locked except first for demo — adjust logic as needed
+    const teamClass = m.team==='titan'?'mc-t': m.team==='atlas'?'mc-a':'mc-d';
+    const diffDots = m.difficulty.map(d=>`<div class="dd ${d?'h':''}"></div>`).join('');
+    return `<div class="mcard ${teamClass} ${locked?'locked':''}" onclick="${locked?'':'startMission('+m.id+')'}">
+      ${locked?'<div class="lock-badge">🔒</div>':''}
+      <div class="mnum">Mission 0${m.id} · ${locked?'Verrouillée':'Disponible'}</div>
+      <h3>${m.emoji} ${m.title}</h3>
+      <p>${m.desc}</p>
+      <div class="mdiff">${diffDots}</div>
+      ${best?`<div class="mbest">Meilleur score : <span>${best.score} pts</span></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// Unlock missions based on completions
+function unlockMissions(){
+  const scores = getScores();
+  const completed = new Set(scores.map(s=>s.missionId));
+  document.querySelectorAll('.mcard').forEach((el,i)=>{
+    const mId = i+1;
+    if(mId===1 || completed.has(mId-1)){
+      el.classList.remove('locked');
+      el.querySelector('.lock-badge')?.remove();
+      const num = el.querySelector('.mnum');
+      if(num) num.textContent = `Mission 0${mId} · Disponible`;
+      el.onclick = ()=>startMission(mId);
+    }
+  });
+}
+
+// ================================================================
+// TEAM SELECT
+// ================================================================
+function startMission(id){
+  stopTimer();
+  G.missionId=id; G.team=null; G.phase=0; G.score=0; G.correct=0; G.answered=false;
+  document.getElementById('card-titan').classList.remove('selected');
+  document.getElementById('card-atlas').classList.remove('selected');
+  document.getElementById('btn-confirm').disabled=true;
+  const m = MISSIONS.find(x=>x.id===id);
+  document.getElementById('team-mission-label').textContent = `Mission 0${id} — ${m.title}`;
+  showScreen('team');
+  playClick();
+}
+function selectTeam(t){
+  G.team=t;
+  document.getElementById('card-titan').classList.toggle('selected',t==='titan');
+  document.getElementById('card-atlas').classList.toggle('selected',t==='atlas');
+  document.getElementById('btn-confirm').disabled=false;
+  playClick();
+}
+function confirmTeam(){
+  if(!G.team)return;
+  showScreen('game');
+  const m = MISSIONS.find(x=>x.id===G.missionId);
+  // Build vehicles
+  document.getElementById('vlist').innerHTML = m.vehicles.map((v,i)=>`<div class="vi-row"><span class="vi-ic">${v.ic}</span>${v.n}<span class="vst ready" id="v${i}">PRÊTE</span></div>`).join('');
+  loadPhase(0);
+  playPhaseTransition();
+}
+
+// ================================================================
+// TIMER
+// ================================================================
+function startTimer(){
+  stopTimer();
+  G.timerSec=30;
+  updateTimerUI(30);
+  G.timerInterval = setInterval(()=>{
+    G.timerSec--;
+    updateTimerUI(G.timerSec);
+    if(G.timerSec<=0){ stopTimer(); applyTimerPenalty(); }
+  },1000);
+}
+function stopTimer(){ clearInterval(G.timerInterval); G.timerInterval=null; }
+function updateTimerUI(s){
+  const pct = (s/30)*100;
+  const fill = document.getElementById('t-fill');
+  const lbl = document.getElementById('t-lbl');
+  const hv = document.getElementById('h-timer');
+  if(!fill)return;
+  fill.style.width=pct+'%';
+  fill.style.background = s>15?'var(--success)':s>8?'var(--titan)':'var(--danger)';
+  if(lbl)lbl.textContent=s+'s';
+  if(hv){hv.textContent=s+'s'; hv.style.color=s>15?'var(--success)':s>8?'var(--titan)':'var(--danger)';}
+  if(s<=10 && s>0 && s%2===0) playTone(880,'square',.05,.15);
+}
+function applyTimerPenalty(){
+  if(G.answered)return;
+  G.answered=true;
+  const ph = MISSIONS.find(x=>x.id===G.missionId).phases[G.phase];
+  const btns=document.querySelectorAll('.cbtn');
+  btns.forEach(b=>{ b.disabled=true; if(ph.choices[Array.from(btns).indexOf(b)].c)b.classList.add('correct'); });
+  const fb=document.getElementById('fbox');
+  fb.className='fbox show bad';
+  fb.innerHTML=`<div class="fh">⏱ Temps écoulé — Pénalité −5 points</div><div>Vous n'avez pas décidé à temps. En situation réelle, l'hésitation coûte cher.</div>`;
+  G.score=Math.max(0,G.score-5);
+  updateScoreUI();
+  document.getElementById('btn-next').classList.add('show');
+  playError();
+}
+
+// ================================================================
+// PHASE TRANSITION ANIMATION
+// ================================================================
+function showTransition(label, title, cb){
+  const overlay = document.getElementById('phase-transition');
+  document.getElementById('pt-label').textContent = label;
+  document.getElementById('pt-title').textContent = title;
+  document.getElementById('pt-fill').style.width='0%';
+  overlay.classList.add('active');
+  playPhaseTransition();
+  setTimeout(()=>{ document.getElementById('pt-fill').style.width='100%'; },100);
+  setTimeout(()=>{ overlay.classList.remove('active'); cb(); },900);
+}
+
+// ================================================================
+// GAME LOGIC
+// ================================================================
+function loadPhase(idx){
+  const m = MISSIONS.find(x=>x.id===G.missionId);
+  if(idx>=m.phases.length){ endMission(); return; }
+  G.phase=idx; G.answered=false;
+  const ph=m.phases[idx];
+
+  // HUD
+  document.getElementById('h-team').textContent=G.team==='titan'?'TITAN':'ATLAS';
+  document.getElementById('h-team').style.color=G.team==='titan'?'var(--titan)':'var(--atlas)';
+  document.getElementById('h-mission').textContent='0'+G.missionId;
+  document.getElementById('h-phase').textContent=(idx+1)+'/'+m.phases.length;
+  updateScoreUI();
+  const avg=(ph.r.t+ph.r.c+ph.r.e)/3;
+  document.getElementById('h-risk').textContent=avg>70?'🔴 CRITIQUE':avg>45?'🟠 ÉLEVÉ':avg>20?'🟡 MODÉRÉ':'🟢 FAIBLE';
+
+  // Phase banner
+  document.getElementById('phase-banner').textContent=`Phase ${idx+1} — ${ph.label}`;
+
+  // Scene
+  const img=document.getElementById('scene-img');
+  const em=document.getElementById('scene-emoji');
+  img.style.display='none'; em.style.display='flex'; em.textContent=ph.emoji;
+  if(ph.img){ img.src=ph.img; img.onload=()=>{img.style.display='block';em.style.display='none';}; img.onerror=()=>{img.style.display='none';em.style.display='flex';}; }
+
+  // Chips
+  document.getElementById('scene-chips').innerHTML=ph.chips.map(c=>`<span class="chip${c.w?' warn':c.ok?' ok':''}">${c.t}</span>`).join('');
+
+  // Narration
+  document.getElementById('nname').textContent=ph.narrator;
+  document.getElementById('ntext').textContent=ph.narration;
+
+  // Analysis
+  const ag=document.getElementById('agrid');
+  if(ph.analysis){ ag.style.display='grid'; ag.innerHTML=ph.analysis.map(a=>`<div class="acard"><div class="ai">${a.i}</div><div class="al">${a.l}</div><div class="av ${a.s}">${a.v}</div></div>`).join(''); }
+  else ag.style.display='none';
+
+  // Question
+  document.getElementById('qtext').textContent=ph.q;
+  document.getElementById('choices').innerHTML=ph.choices.map((c,i)=>`
+    <button class="cbtn" onclick="answer(this,${c.c},${i})">
+      <span class="cl">${c.l}</span><span>${c.t}</span>
+    </button>`).join('');
+
+  // Feedback
+  const fb=document.getElementById('fbox');
+  fb.className='fbox'; fb.innerHTML='';
+
+  // Next
+  document.getElementById('btn-next').classList.remove('show');
+
+  // Phase list
+  document.getElementById('plist').innerHTML=m.phases.map((p,i)=>`
+    <div class="pitem ${i<idx?'done':i===idx?'cur':''}">
+      <div class="pdot"></div><span>${i+1}. ${p.label}</span>
+    </div>`).join('');
+
+  updateRisks(ph.r);
+  startTimer();
+}
+
+function updateScoreUI(){
+  document.getElementById('h-score').textContent=G.score;
+  document.getElementById('sb-score').textContent=G.score;
+}
+
+function updateRisks(r){
+  document.getElementById('rt').textContent=r.t+'%';
+  document.getElementById('bt').style.width=r.t+'%';
+  document.getElementById('rc').textContent=r.c+'%';
+  document.getElementById('bc').style.width=r.c+'%';
+  document.getElementById('re').textContent=r.e+'%';
+  document.getElementById('be').style.width=r.e+'%';
+}
+
+function answer(btn, isOk, idx){
+  if(G.answered)return;
+  stopTimer();
+  G.answered=true;
+  const ph=MISSIONS.find(x=>x.id===G.missionId).phases[G.phase];
+  const btns=document.querySelectorAll('.cbtn');
+  btns.forEach((b,i)=>{ b.disabled=true; if(ph.choices[i].c)b.classList.add('correct'); if(b===btn&&!isOk)b.classList.add('wrong'); });
+  const pts=[10,15,20,25,10];
+  const fb=document.getElementById('fbox');
+  if(isOk){
+    G.score+=pts[G.phase]||10; G.correct++;
+    updateScoreUI();
+    updateRisks(ph.rok);
+    fb.className='fbox show good';
+    fb.innerHTML=`<div class="fh">${ph.fb.ok.h}</div><div>${ph.fb.ok.t}</div><div class="speech">${ph.fb.ok.sp}</div>`;
+    playSuccess();
+    showScorePopup('+'+pts[G.phase]);
+    deployVehicle(G.phase);
+  } else {
+    fb.className='fbox show bad';
+    fb.innerHTML=`<div class="fh">${ph.fb.ko.h}</div><div>${ph.fb.ko.t}</div><div class="speech">${ph.fb.ko.sp}</div>`;
+    playError();
+  }
+  document.getElementById('btn-next').classList.add('show');
+}
+
+function showScorePopup(txt){
+  const el=document.createElement('div');
+  el.className='spop'; el.textContent=txt;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1300);
+}
+
+function deployVehicle(phase){
+  const el=document.getElementById('v'+phase);
+  if(el){el.textContent='DÉPLOYÉ';el.className='vst deployed';}
+}
+
+function nextPhase(){
+  const m=MISSIONS.find(x=>x.id===G.missionId);
+  const nextIdx=G.phase+1;
+  if(nextIdx<m.phases.length){
+    showTransition('Phase '+(nextIdx+1)+' / '+m.phases.length, m.phases[nextIdx].label, ()=>loadPhase(nextIdx));
+  } else {
+    endMission();
+  }
+}
+
+// ================================================================
+// END MISSION
+// ================================================================
+function endMission(){
+  stopTimer();
+  const total=80;
+  const pct=Math.round((G.score/total)*100);
+  document.getElementById('vs-score').textContent=G.score;
+  document.getElementById('vs-correct').textContent=G.correct+'/5';
+  document.getElementById('vs-pct').textContent=pct+'%';
+
+  let icon='🏆', title, sub, rankCls, rankTxt;
+  if(G.correct>=5){ title='Mission parfaite !'; sub='Zéro erreur. Vous êtes une légende.'; rankTxt='⭐ Expert Légendaire'; rankCls='re'; icon='🏆'; }
+  else if(G.correct>=3){ title='Mission accomplie !'; sub='Bon travail. Quelques décisions à affiner.'; rankTxt='✅ Dépanneur Confirmé'; rankCls='rg'; icon='🥈'; }
+  else { title='Mission terminée'; sub="L'équipe a survécu, des erreurs ont coûté cher."; rankTxt='🔵 Apprenti Dépanneur'; rankCls='rb'; icon='🎖️'; }
+
+  document.getElementById('v-title').textContent=title;
+  document.getElementById('v-sub').textContent=sub;
+  document.getElementById('v-rank').textContent=rankTxt;
+  document.getElementById('v-rank').className='rnk '+rankCls;
+  document.querySelector('.vico').textContent=icon;
+
+  const pseudo=getPseudo()||'Anonyme';
+  saveScore(pseudo, G.team, G.missionId, G.score, G.correct);
+
+  showScreen('victory');
+  playVictory();
+  if(G.correct>=3) launchConfetti();
+}
+
+function replayMission(){ startMission(G.missionId); }
+
+// ================================================================
+// CONFETTI
+// ================================================================
+function launchConfetti(){
+  const colors=['#E8A000','#1A7FC4','#2A9D5C','#F0EEE8','#D63B2F'];
+  for(let i=0;i<60;i++){
+    setTimeout(()=>{
+      const cf=document.createElement('div');
+      cf.className='cf';
+      cf.style.cssText=`left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:${Math.random()>0.5?'50%':'2px'};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.5}s;`;
+      document.body.appendChild(cf);
+      setTimeout(()=>cf.remove(),3000);
+    },i*40);
+  }
+}
+
+// ================================================================
+// INIT
+// ================================================================
+document.addEventListener('DOMContentLoaded',()=>{
+  buildMissionGrid();
+  try{ document.getElementById('pseudo-input').value=getPseudo(); }catch(e){}
+});
+</script>
+</body>
+</html>
